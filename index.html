@@ -1404,9 +1404,9 @@ input[type="checkbox"]{accent-color:#c62bf0}
       </section>
 
       <!-- settings -->
-      <section class="admin-sec">
+      <section class="admin-sec" id="settingsSec">
         <h2>সাইট সেটিংস</h2>
-        <p class="sub">এখানে বদলালেই সাইটে সাথে সাথে কার্যকর হবে (Firestore-এ সেভ হয়)।</p>
+        <p class="sub">“সেটিংস সেভ করো” চাপলে মানগুলো Firestore-এ স্থায়ীভাবে সেভ থাকে — পেজ রিলোড করলেও বা পরে আবার প্যানেলে এলেও আগের দেওয়া মানগুলোই ফর্মে দেখাবে, প্রতিবার নতুন করে লিখতে হবে না। সেভ হলেই সাইটে সাথে সাথে কার্যকর হয়।</p>
         <div class="form-grid">
           <div class="field2"><label for="setPhone">যোগাযোগের ফোন নম্বর (পেইড পপআপে)</label><input type="text" id="setPhone" placeholder="01XXXXXXXXX" /></div>
           <div class="field2"><label for="setEmail">যোগাযোগের Gmail (পেইড পপআপে)</label><input type="email" id="setEmail" placeholder="wasimmoulik@gmail.com" /></div>
@@ -1427,7 +1427,7 @@ input[type="checkbox"]{accent-color:#c62bf0}
         </div>
 
         <h3 style="margin:26px 0 4px;font-size:18px">📢 অ্যানাউন্সমেন্ট পপআপ</h3>
-        <p class="sub">পেইড পপআপ থেকে আলাদা — এই পপআপটা লগইন করা সব ইউজারকে দেখাবে। ছবি দিতে চাইলে ছবির সরাসরি লিংক (Image URL) দাও, আর বাটন চাইলে Link URL + বাটনের লেখা দাও। একটা ব্রাউজার সেশনে একজন ইউজারকে পপআপটা মাত্র একবারই দেখানো হবে।</p>
+        <p class="sub">পেইড পপআপ থেকে আলাদা — এই পপআপটা ওয়েবসাইটে ঢুকলেই সব ভিজিটরকে দেখাবে, লগইনের আগের পেজেও। ছবি দিতে চাইলে ছবির সরাসরি লিংক (Image URL) দাও, আর বাটন চাইলে Link URL + বাটনের লেখা দাও। একটা ব্রাউজার সেশনে একজন ভিজিটরকে পপআপটা মাত্র একবারই দেখানো হবে।</p>
         <div class="form-grid">
           <div class="field2"><label for="setAnnounceTitle">পপআপের টাইটেল</label><input type="text" id="setAnnounceTitle" placeholder="যেমন: নতুন অফার এসেছে!" /></div>
           <div class="field2"><label for="setAnnounceImg">ছবির লিংক (Image URL, না থাকলে খালি রাখো)</label><input type="url" id="setAnnounceImg" placeholder="https://example.com/photo.jpg" /></div>
@@ -1438,10 +1438,10 @@ input[type="checkbox"]{accent-color:#c62bf0}
         </div>
         <div class="field2" style="margin-top:14px"><label for="setAnnounceMsg">পপআপের মেসেজ</label><textarea id="setAnnounceMsg" placeholder="পপআপে যে লেখাটা দেখাবে…"></textarea></div>
         <div class="form-grid" style="margin-top:14px">
-          <label class="check-row"><input type="checkbox" id="setAnnounceOn" /><span><b>অ্যানাউন্সমেন্ট পপআপ চালু</b><span>চালু থাকলে লগইনের পর নির্দিষ্ট সময়ে পপআপটা দেখাবে</span></span></label>
+          <label class="check-row"><input type="checkbox" id="setAnnounceOn" /><span><b>অ্যানাউন্সমেন্ট পপআপ চালু</b><span>চালু থাকলে সাইটে ঢোকার পর নির্দিষ্ট সময়ে পপআপটা দেখাবে (লগইনের আগেও)</span></span></label>
         </div>
         <div style="margin-top:16px">
-          <button class="mini-btn okb" id="saveSettingsBtn" type="button" style="min-height:48px;padding:11px 22px">সেটিংস সেভ করো</button>
+          <button class="mini-btn okb" id="saveSettingsBtn" type="button" style="min-height:48px;padding:11px 22px" disabled>সেটিংস সেভ করো</button>
         </div>
         <div class="admin-msg" id="settingsMsg" role="alert"></div>
       </section>
@@ -2808,20 +2808,45 @@ window.WasimPatchCore = (function(){
     $("maintMsg").textContent = settings.maintenanceMessage || DEFAULT_SETTINGS.maintenanceMessage;
     $("maintOverlay").classList.toggle("show", on);
   }
-  if (fbState === "ready"){
-    db.collection("settings").doc("main").onSnapshot(function(snap){
+  /* The settings listener lives behind watchSettings() because a
+     Firestore onSnapshot listener DIES permanently after an error —
+     and the first registration happens at page load, before anyone
+     has logged in, when the read can fail (rules, network). With a
+     one-shot registration, `settings` would stay on DEFAULT_SETTINGS
+     for the whole session: the admin form would show defaults
+     instead of the saved values, and pressing Save would overwrite
+     the stored settings with those defaults. watchSettings() is
+     called at startup AND again on every auth change, so a dead
+     listener is always re-registered after login. */
+  var unsubSettings = null;
+  var settingsFormDirty = false;
+  function watchSettings(){
+    if (fbState !== "ready" || unsubSettings) return;
+    unsubSettings = db.collection("settings").doc("main").onSnapshot(function(snap){
       if (snap.exists){
+        /* Defaults only fill fields the saved doc does not have —
+           they never replace a saved value. */
         settings = Object.assign({}, DEFAULT_SETTINGS, snap.data() || {});
       }
       settingsLoaded = true;
       applySettings();
+      var sb = $("saveSettingsBtn");
+      if (sb) sb.disabled = false;
+      /* Land the saved values in the admin form the moment they
+         arrive — unless the admin is in the middle of editing. */
+      if (isAdminMode() && currentUser && currentUser.email === ADMIN_EMAIL && !settingsFormDirty){
+        fillSettingsForm();
+      }
     }, function(err){
-      /* Firestore not created yet, or rules deny read — keep defaults,
-         but tell the visitor the account system is not live yet. */
-      if (!settingsLoaded) fbDown();
+      /* Listener is dead now — clear the guard so the next auth
+         change re-registers it. Warn only a signed-in user; a
+         logged-out read may legitimately succeed after login. */
+      unsubSettings = null;
+      if (!settingsLoaded && currentUser) fbDown();
       applySettings();
     });
   }
+  if (fbState === "ready") watchSettings();
 
   /* ---------------- Profile ---------------- */
   function ensureProfile(user, displayName){
@@ -2866,8 +2891,8 @@ window.WasimPatchCore = (function(){
     $("redeemCard").hidden = !signedIn;
     if (!signedIn){
       $("banOverlay").classList.remove("show");
-      var am = $("announceModal");
-      if (am) am.classList.remove("show");
+      /* The announcement popup is allowed on the login view too
+         (it is an on-entry popup), so it is NOT hidden here. */
       return;
     }
     var p = profile || {};
@@ -3112,10 +3137,12 @@ window.WasimPatchCore = (function(){
   $("paidClose").addEventListener("click", hidePaid);
 
   /* ---------------- Announcement popup (admin-controlled) ----------------
-     Separate from the paid popup. Shown ONLY in the logged-in app,
-     at most once per browser session (sessionStorage flag), after
-     the admin-set delay, auto-closing after the admin-set duration
-     when duration > 0. */
+     Separate from the paid popup. This is an ON-ENTRY popup: it is
+     scheduled as soon as the site loads and the settings arrive —
+     on the login page too, before login — at most once per browser
+     session (sessionStorage flag), after the admin-set delay,
+     auto-closing after the admin-set duration when duration > 0.
+     Maintenance mode still takes precedence over it. */
   var announceTimer = null, announceDurTimer = null, announceScheduled = false;
   function announceSeen(){
     try { return sessionStorage.getItem("wasimhd_announce_seen") === "1"; } catch(e){ return false; }
@@ -3129,6 +3156,7 @@ window.WasimPatchCore = (function(){
     if (announceDurTimer){ clearTimeout(announceDurTimer); announceDurTimer = null; }
   }
   function showAnnouncement(){
+    if (!settings.announceEnabled) return;
     if (announceSeen()) return;
     /* Don't fight the maintenance / ban / paid overlays — leave the
        once-per-session flag untouched so it can show later. */
@@ -3170,9 +3198,16 @@ window.WasimPatchCore = (function(){
     }
   }
   function scheduleAnnouncement(){
-    if (!currentUser) return;
+    /* No login requirement: the popup greets visitors on entry,
+       including on the login page. It stays suppressed only inside
+       the admin panel itself. */
     if (document.body.classList.contains("admin-mode")) return;
-    if (!settings.announceEnabled) { hideAnnouncement(); return; }
+    if (!settings.announceEnabled){
+      if (announceTimer){ clearTimeout(announceTimer); announceTimer = null; }
+      announceScheduled = false;
+      hideAnnouncement();
+      return;
+    }
     if (announceSeen() || announceScheduled) return;
     if (announceTimer) return;
     var delay = Math.max(0, parseInt(settings.announceDelaySec, 10) || 0) * 1000;
@@ -3300,6 +3335,8 @@ window.WasimPatchCore = (function(){
   if (fbState === "ready"){
     auth.onAuthStateChanged(function(user){
       currentUser = user || null;
+      /* Re-register the settings listener if the pre-login one died. */
+      watchSettings();
       if (unsubProfile){ unsubProfile(); unsubProfile = null; }
       profile = null;
       if (user){
@@ -3564,9 +3601,32 @@ window.WasimPatchCore = (function(){
     $("setAnnounceDelay").value = (settings.announceDelaySec != null ? settings.announceDelaySec : 3);
     $("setAnnounceDur").value = (settings.announceDurationSec != null ? settings.announceDurationSec : 0);
     $("setAnnounceOn").checked = !!settings.announceEnabled;
+    /* The form now mirrors the stored settings exactly, so it is
+       "clean" — a later settings snapshot may refresh it again.
+       Saving stays locked until the stored settings have loaded,
+       so defaults can never be written over real saved values. */
+    settingsFormDirty = false;
+    $("saveSettingsBtn").disabled = !settingsLoaded;
   }
+  /* Any keystroke / toggle inside the settings form marks it dirty,
+     so a settings snapshot arriving late never wipes an edit the
+     admin is in the middle of making. */
+  (function(){
+    var sec = $("settingsSec");
+    if (!sec) return;
+    var mark = function(){ settingsFormDirty = true; };
+    sec.addEventListener("input", mark);
+    sec.addEventListener("change", mark);
+  })();
   $("saveSettingsBtn").addEventListener("click", function(){
     if (fbState !== "ready") return;
+    if (!settingsLoaded){
+      /* Never save before the stored settings have loaded — the
+         form would still be showing defaults and they would
+         overwrite the real saved values in Firestore. */
+      adminMsg("settingsMsg", "⏳ সেটিংস এখনো সার্ভার থেকে লোড হয়নি — একটু অপেক্ষা করে আবার “সেটিংস সেভ করো” চাপ দাও।", "err");
+      return;
+    }
     var data = {
       contactPhone: $("setPhone").value.trim(),
       contactEmail: $("setEmail").value.trim(),
@@ -3593,12 +3653,22 @@ window.WasimPatchCore = (function(){
     };
     /* Keep the Telegram default if the admin clears the field. */
     if (!data.contactTelegram) data.contactTelegram = DEFAULT_TELEGRAM_URL;
+    var btn = $("saveSettingsBtn");
+    var oldLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "সেভ হচ্ছে…";
+    adminMsg("settingsMsg", "সেভ হচ্ছে…", "ok");
     db.collection("settings").doc("main").set(data, { merge: true }).then(function(){
       settings = Object.assign({}, settings, data);
+      settingsFormDirty = false;
       applySettings();
-      adminMsg("settingsMsg", "সেটিংস সেভ হয়েছে ✓ — সাইটে এখনই কার্যকর।", "ok");
-    }).catch(function(){
-      adminMsg("settingsMsg", "সেভ করা যায়নি — Firestore রুলসে অ্যাডমিনের লেখার অনুমতি আছে কিনা চেক করো।", "err");
+      btn.disabled = false;
+      btn.textContent = oldLabel;
+      adminMsg("settingsMsg", "✅ সেটিংস সেভ হয়েছে — Firestore-এ সংরক্ষিত থাকলো। পেজ রিলোড করলেও মানগুলো থেকে যাবে, আর সাইটে এখনই কার্যকর।", "ok");
+    }).catch(function(err){
+      btn.disabled = false;
+      btn.textContent = oldLabel;
+      adminMsg("settingsMsg", "❌ সেভ হয়নি (" + ((err && (err.code || err.message)) || "অজানা সমস্যা") + ") — মানগুলো সংরক্ষিত হয়নি। ইন্টারনেট চেক করে আবার চেষ্টা করো; বারবার হলে Firestore রুলসে অ্যাডমিনের লেখার অনুমতি চেক করো।", "err");
     });
   });
 
