@@ -596,6 +596,24 @@
     font:inherit; font-size:15px; color:var(--ink); background:var(--panel);
     border:1.5px solid var(--line2); border-radius:10px; padding:7px 10px; min-height:42px; width:110px;
   }
+  .u-count{font-weight:700; font-size:15.5px; margin:0 0 12px}
+  .user-item{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    border:1px solid var(--line); border-radius:13px; padding:12px 15px; margin-bottom:9px;
+    background:var(--panel2); cursor:pointer; font:inherit; color:var(--ink);
+  }
+  .user-item:hover{border-color:var(--line2)}
+  .user-item:focus-visible{outline:2px solid var(--line2); outline-offset:2px}
+  .user-item .ui-main{flex:1; min-width:0}
+  .user-item .ui-name{font-weight:700; font-size:16px; display:flex; align-items:center; gap:5px}
+  .user-item .ui-email{color:var(--muted); font-size:13.5px; word-break:break-all; display:block}
+  .user-item .ui-chips{display:flex; gap:6px; flex-wrap:wrap}
+  .user-item .ui-arrow{color:var(--muted); font-size:24px; line-height:1; flex:none}
+  .u-detail-head{margin-bottom:14px}
+  .u-info{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:2px 22px; margin:14px 0 6px}
+  .u-info .r{display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px dashed var(--line)}
+  .u-info .k{color:var(--muted); font-size:14px; flex:none}
+  .u-info .v{font-weight:700; font-size:14.5px; text-align:right; word-break:break-all}
   .mini-btn{
     border:0; cursor:pointer; border-radius:10px; font:inherit; font-weight:700; font-size:14px;
     padding:9px 13px; min-height:42px; background:var(--ink); color:var(--bg);
@@ -1398,9 +1416,18 @@ input[type="checkbox"]{accent-color:#c62bf0}
       <!-- users -->
       <section class="admin-sec">
         <h2>ইউজার ম্যানেজমেন্ট</h2>
-        <p class="sub">ক্রেডিট দাও/কমাও, Premium দাও (1 মাস / 1 বছর / কাস্টম দিন), নীল ভেরিফাই ব্যাজ অন/অফ করো, ব্যান/আনব্যান করো।</p>
-        <input class="search-input" id="userSearch" type="search" placeholder="নাম বা ইমেইল দিয়ে খোঁজো…" />
-        <div id="userList"></div>
+        <p class="sub">তালিকায় শুধু নাম ও Gmail দেখায় — কোনো ইউজারের উপর ক্লিক করলেই তার সব তথ্য ও সব অ্যাকশন (ক্রেডিট, Premium, ভেরিফাই ব্যাজ, ব্যান) খুলবে।</p>
+        <div id="userListWrap">
+          <p class="u-count" id="userCount"></p>
+          <input class="search-input" id="userSearch" type="search" placeholder="নাম বা ইমেইল দিয়ে খোঁজো…" />
+          <div id="userList"></div>
+        </div>
+        <div id="userDetail" hidden>
+          <div class="u-detail-head">
+            <button class="mini-btn alt" id="userDetailBack" type="button">← সব ইউজারের তালিকায় ফিরো</button>
+          </div>
+          <div id="userDetailBody"></div>
+        </div>
       </section>
 
       <!-- settings -->
@@ -3461,6 +3488,7 @@ window.WasimPatchCore = (function(){
       snap.forEach(function(d){ adminUsers.push(Object.assign({ uid: d.id }, d.data() || {})); });
       renderAdminStats();
       renderAdminUsers($("userSearch").value || "");
+      if (openUserUid) renderUserDetail();
     }).catch(function(){
       adminMsg("adminMsg", "ইউজার তালিকা পড়া যায়নি — Firestore চালু আছে কিনা ও সিকিউরিটি রুলস চেক করো।", "err");
     });
@@ -3468,6 +3496,7 @@ window.WasimPatchCore = (function(){
       adminTasks = [];
       snap.forEach(function(d){ adminTasks.push(Object.assign({ id: d.id }, d.data() || {})); });
       renderAdminTasks();
+      if (openUserUid) renderUserDetail();
     }).catch(function(){});
     db.collection("redeemCodes").get().then(function(snap){
       adminCodes = [];
@@ -3493,12 +3522,30 @@ window.WasimPatchCore = (function(){
     $("aStatPatches").textContent = String(patches);
     $("aStatBanned").textContent = String(banned);
   }
+  /* Users list is compact: name + Gmail only. Clicking a row opens
+     that user's detail view (openUserUid), where the full info and
+     every action live. */
+  var openUserUid = null;
+  function tsDateStr(t){
+    if (!t) return "—";
+    var d = (typeof t.toDate === "function") ? t.toDate() : new Date(t);
+    if (isNaN(d.getTime())) return "—";
+    return d.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
+  }
+  function findAdminUser(uid){
+    return adminUsers.filter(function(x){ return x.uid === uid; })[0] || null;
+  }
   function renderAdminUsers(filter){
     var list = $("userList");
     var f = (filter || "").toLowerCase();
     var rows = adminUsers.filter(function(u){
       return !f || (u.name || "").toLowerCase().indexOf(f) >= 0 || (u.email || "").toLowerCase().indexOf(f) >= 0;
     });
+    var countEl = $("userCount");
+    if (countEl){
+      countEl.textContent = "মোট ইউজার: " + adminUsers.length + " জন" +
+        (f ? " · খোঁজে " + rows.length + " জন পাওয়া গেছে" : "");
+    }
     if (!rows.length){
       list.innerHTML = '<p class="empty-note">কোনো ইউজার পাওয়া যায়নি।</p>';
       return;
@@ -3506,20 +3553,65 @@ window.WasimPatchCore = (function(){
     list.innerHTML = "";
     rows.forEach(function(u){
       var prem = premiumActive(u);
-      var row = document.createElement("div");
-      row.className = "user-row";
-      var tags = "";
-      if (prem) tags += '<span class="tag prem">👑 Premium · ' + esc(premiumDateStr(u)) + " পর্যন্ত</span>";
-      if (u.verified) tags += '<span class="tag">✓ Verified ব্যাজ</span>';
-      if (u.banned) tags += '<span class="tag ban">⛔ Banned</span>';
-      tags += '<span class="tag">ক্রেডিট: ' + (u.credits != null ? u.credits : 0) + "</span>";
-      tags += '<span class="tag">প্যাচ: ' + (u.patchesDone || 0) + "টি</span>";
-      row.innerHTML =
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "user-item";
+      item.setAttribute("data-open", u.uid);
+      var chips = "";
+      if (prem) chips += '<span class="tag prem">👑 Premium</span>';
+      if (u.verified) chips += '<span class="tag">✓ Verified</span>';
+      if (u.banned) chips += '<span class="tag ban">⛔ Banned</span>';
+      item.innerHTML =
+        '<span class="ui-main">' +
+          '<span class="ui-name">' + esc(u.name || "ইউজার") +
+          ((u.verified || prem) ? ' <span class="badge-v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>' : "") +
+          '</span>' +
+          '<span class="ui-email">' + esc(u.email || "") + "</span>" +
+        "</span>" +
+        (chips ? '<span class="ui-chips">' + chips + "</span>" : "") +
+        '<span class="ui-arrow" aria-hidden="true">›</span>';
+      list.appendChild(item);
+    });
+  }
+  function renderUserDetail(){
+    var body = $("userDetailBody");
+    var u = openUserUid ? findAdminUser(openUserUid) : null;
+    if (!u){ closeUserDetail(); return; }
+    var prem = premiumActive(u);
+    var tags = "";
+    if (prem) tags += '<span class="tag prem">👑 Premium · ' + esc(premiumDateStr(u)) + " পর্যন্ত</span>";
+    if (u.verified) tags += '<span class="tag">✓ Verified ব্যাজ</span>';
+    if (u.banned) tags += '<span class="tag ban">⛔ Banned</span>';
+    tags += '<span class="tag">ক্রেডিট: ' + (u.credits != null ? u.credits : 0) + "</span>";
+    tags += '<span class="tag">প্যাচ: ' + (u.patchesDone || 0) + "টি</span>";
+    var taskNames = (u.claimedTasks || []).map(function(id){
+      var t = adminTasks.filter(function(x){ return x.id === id; })[0];
+      return t ? (t.title || id) : id;
+    });
+    var codes = u.redeemedCodes || [];
+    function infoRow(k, v){
+      return '<div class="r"><span class="k">' + k + '</span><span class="v">' + v + "</span></div>";
+    }
+    var info =
+      infoRow("নাম", esc(u.name || "ইউজার")) +
+      infoRow("Gmail / ইমেইল", esc(u.email || "—")) +
+      infoRow("ক্রেডিট", String(u.credits != null ? u.credits : 0)) +
+      infoRow("প্যাচ সম্পন্ন", String(u.patchesDone || 0) + "টি") +
+      infoRow("জয়েনের তারিখ", tsDateStr(u.createdAt)) +
+      infoRow("Premium", prem ? ("চালু · " + esc(premiumDateStr(u)) + " পর্যন্ত") : (u.premiumUntil ? "মেয়াদ শেষ" : "নেই")) +
+      infoRow("ভেরিফাই ব্যাজ", u.verified ? "আছে ✓" : "নেই") +
+      infoRow("অবস্থা", u.banned ? "⛔ ব্যান করা" : "সক্রিয়") +
+      infoRow("শেষ Daily Bonus", esc(u.lastBonusDate || "—")) +
+      infoRow("ক্লেইম করা টাস্ক", taskNames.length ? (taskNames.length + "টি — " + esc(taskNames.join(", "))) : "কোনোটিই না") +
+      infoRow("রিডিম করা কোড", codes.length ? esc(codes.join(", ")) : "কোনোটিই না");
+    body.innerHTML =
+      '<div class="user-row">' +
         '<div class="u-top"><span class="u-name">' + esc(u.name || "ইউজার") +
         ((u.verified || prem) ? ' <span class="badge-v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>' : "") +
         '</span></div>' +
         '<div class="u-email">' + esc(u.email || "") + "</div>" +
         '<div class="u-tags">' + tags + "</div>" +
+        '<div class="u-info">' + info + "</div>" +
         '<div class="u-actions">' +
           '<input type="number" id="cred-' + u.uid + '" value="5" min="1" step="1" aria-label="ক্রেডিট পরিমাণ" />' +
           '<button class="mini-btn" type="button" data-act="addcred" data-uid="' + u.uid + '">+ ক্রেডিট দাও</button>' +
@@ -3536,12 +3628,30 @@ window.WasimPatchCore = (function(){
           (u.banned
             ? '<button class="mini-btn okb" type="button" data-act="unban" data-uid="' + u.uid + '">আনব্যান করো</button>'
             : '<button class="mini-btn danger" type="button" data-act="ban" data-uid="' + u.uid + '">ব্যান করো</button>') +
-        "</div>";
-      list.appendChild(row);
-    });
+        "</div>" +
+      "</div>";
   }
-  $("userSearch").addEventListener("input", function(){ renderAdminUsers(this.value); });
+  function openUserDetail(uid){
+    if (!findAdminUser(uid)) return;
+    openUserUid = uid;
+    renderUserDetail();
+    $("userListWrap").hidden = true;
+    $("userDetail").hidden = false;
+    var sec = $("userDetail");
+    if (sec.scrollIntoView) sec.scrollIntoView({ block: "start" });
+  }
+  function closeUserDetail(){
+    openUserUid = null;
+    $("userDetail").hidden = true;
+    $("userListWrap").hidden = false;
+  }
+  $("userDetailBack").addEventListener("click", closeUserDetail);
   $("userList").addEventListener("click", function(e){
+    var item = e.target.closest ? e.target.closest("[data-open]") : null;
+    if (item) openUserDetail(item.getAttribute("data-open"));
+  });
+  $("userSearch").addEventListener("input", function(){ renderAdminUsers(this.value); });
+  $("userDetail").addEventListener("click", function(e){
     var btn = e.target.closest ? e.target.closest("button[data-act]") : null;
     if (!btn) return;
     var uid = btn.getAttribute("data-uid");
