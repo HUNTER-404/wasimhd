@@ -294,6 +294,16 @@
   .task-item button.t-claim:disabled{background:var(--panel2); color:var(--muted); border:1.5px solid var(--line2); cursor:default}
   .empty-note{color:var(--muted); font-size:15px; margin:4px 0}
 
+  /* ---------- redeem code ---------- */
+  .redeem-row{display:flex; gap:10px; flex-wrap:wrap}
+  .redeem-row input{
+    flex:1; min-width:200px; font:inherit; font-size:16.5px; color:var(--ink);
+    background:var(--panel2); border:1.5px solid var(--line2); border-radius:12px;
+    padding:11px 13px; min-height:50px; text-transform:uppercase; letter-spacing:.04em;
+  }
+  .redeem-row .action-btn{flex:0 1 auto}
+  .redeem-hist{display:flex; gap:7px; flex-wrap:wrap}
+
   /* ---------- patcher (engine UI) ---------- */
   .patcher{
     margin-top:24px; background:var(--panel); border:1px solid var(--line);
@@ -1017,6 +1027,20 @@ input[type="checkbox"]{accent-color:#c62bf0}
     </div>
   </section>
 
+  <!-- REDEEM CODE -->
+  <section class="card" id="redeemCard" hidden>
+    <div class="card-pad">
+      <h2>🎟️ Redeem Code</h2>
+      <p class="sub">অ্যাডমিনের দেওয়া রিডিম কোড থাকলে এখানে বসাও — কোডের ক্রেডিট সাথে সাথে তোমার ব্যালেন্সে যোগ হয়ে যাবে। একই কোড একজন ইউজার একবারই ব্যবহার করতে পারবে।</p>
+      <div class="redeem-row">
+        <input type="text" id="redeemInput" placeholder="কোড লেখো, যেমন: WASIM100" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        <button class="action-btn" id="redeemBtn" type="button">Redeem করো</button>
+      </div>
+      <div class="auth-msg" id="redeemMsg" role="alert"></div>
+      <div id="redeemHistory"></div>
+    </div>
+  </section>
+
   <!-- PATCHER -->
   <div class="patcher" id="patcher">
     <div class="patcher-head">
@@ -1359,6 +1383,23 @@ input[type="checkbox"]{accent-color:#c62bf0}
         </div>
         <div class="admin-msg" id="taskMsg" role="alert"></div>
         <div id="adminTaskList" style="margin-top:14px"></div>
+      </section>
+
+      <!-- redeem codes -->
+      <section class="admin-sec">
+        <h2>🎟️ Redeem Codes</h2>
+        <p class="sub">নিজে কোড বানাও অথবা Auto-generate চাপলেই র‍্যান্ডম কোড তৈরি হবে। প্রতিটা কোডে কত ক্রেডিট পাবে আর কতজন ইউজার ব্যবহার করতে পারবে — দুটোই তুমি ঠিক করে দিতে পারবে। “কতজন ব্যবহার করতে পারবে” ঘরে <strong>0</strong> রাখলে <strong>আনলিমিটেড</strong> (যতজন খুশি ব্যবহার করতে পারবে)। যেকোনো কোড যেকোনো সময় বন্ধ বা মুছে দেওয়া যাবে।</p>
+        <div class="form-grid">
+          <div class="field2"><label for="rcCode">কোড</label><input type="text" id="rcCode" placeholder="যেমন: WASIM100" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase" /></div>
+          <div class="field2"><label for="rcCredits">কোডে কত ক্রেডিট পাবে</label><input type="number" id="rcCredits" min="1" step="1" value="10" /></div>
+          <div class="field2"><label for="rcMaxUses">কতজন ব্যবহার করতে পারবে (0 = আনলিমিটেড)</label><input type="number" id="rcMaxUses" min="0" step="1" value="1" /></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <button class="mini-btn" id="createCodeBtn" type="button" style="min-height:48px;padding:11px 22px">+ কোড তৈরি করো</button>
+          <button class="mini-btn alt" id="genCodeBtn" type="button" style="min-height:48px;padding:11px 22px">🎲 Auto-generate কোড</button>
+        </div>
+        <div class="admin-msg" id="codeMsg" role="alert"></div>
+        <div id="adminCodeList" style="margin-top:14px"></div>
       </section>
     </div>
   </div>
@@ -2692,6 +2733,7 @@ window.WasimPatchCore = (function(){
         patchesDone: 0,
         lastBonusDate: "",
         claimedTasks: [],
+        redeemedCodes: [],
         createdAt: FV.serverTimestamp()
       };
       return ref.set(data).then(function(){ return data; });
@@ -2717,6 +2759,7 @@ window.WasimPatchCore = (function(){
     $("headLoginBtn").hidden = signedIn;
     $("userChip").hidden = !signedIn;
     $("accountCard").hidden = !signedIn;
+    $("redeemCard").hidden = !signedIn;
     if (!signedIn){
       $("banOverlay").classList.remove("show");
       return;
@@ -2755,6 +2798,7 @@ window.WasimPatchCore = (function(){
     $("banOverlay").classList.toggle("show", !!p.banned);
     applyMaintenance();
     renderTasks();
+    renderRedeemHistory();
   }
 
   /* ---------------- Tasks (public) ---------------- */
@@ -2821,6 +2865,81 @@ window.WasimPatchCore = (function(){
       btn.textContent = "আবার চেষ্টা করো";
     });
   }
+
+  /* ---------------- Redeem codes (user side) ----------------
+     Redemption runs as a Firestore transaction: the code doc and the
+     user doc are read and written together, so two people racing for
+     the last slot of a limited code cannot both succeed, and the same
+     user can never redeem the same code twice (usedBy check). */
+  function showRedeemMsg(msg, kind){
+    var m = $("redeemMsg");
+    m.textContent = msg;
+    m.className = "auth-msg show " + (kind || "err");
+  }
+  function renderRedeemHistory(){
+    var box = $("redeemHistory");
+    if (!box) return;
+    var codes = (profile && profile.redeemedCodes) || [];
+    if (!currentUser || !codes.length){ box.innerHTML = ""; return; }
+    var html = '<p class="acct-note" style="margin:14px 0 8px">তুমি যেসব কোড ব্যবহার করেছো:</p><div class="redeem-hist">';
+    codes.forEach(function(c){ html += '<span class="tag">🎟️ ' + esc(c) + "</span>"; });
+    box.innerHTML = html + "</div>";
+  }
+  function doRedeem(){
+    if (!currentUser || fbState !== "ready"){
+      showRedeemMsg("আগে লগইন করো, তারপর কোড ব্যবহার করা যাবে।", "err");
+      return;
+    }
+    var code = $("redeemInput").value.trim().toUpperCase().replace(/\s+/g, "");
+    if (!code){ showRedeemMsg("আগে কোডটা লেখো।", "err"); return; }
+    var btn = $("redeemBtn");
+    btn.disabled = true;
+    btn.textContent = "যাচাই হচ্ছে…";
+    var uid = currentUser.uid;
+    var codeRef = db.collection("redeemCodes").doc(code);
+    var userRef = db.collection("users").doc(uid);
+    db.runTransaction(function(tx){
+      return tx.get(codeRef).then(function(snap){
+        if (!snap.exists) throw "invalid";
+        var d = snap.data() || {};
+        if (d.active === false) throw "off";
+        var usedBy = d.usedBy || [];
+        if (usedBy.indexOf(uid) >= 0) throw "already";
+        var maxUses = (d.maxUses == null ? null : d.maxUses);
+        if (maxUses != null && (d.usedCount || 0) >= maxUses) throw "finished";
+        return tx.get(userRef).then(function(usnap){
+          if (!usnap.exists) throw "invalid";
+          tx.update(codeRef, {
+            usedCount: FV.increment(1),
+            usedBy: FV.arrayUnion(uid)
+          });
+          tx.update(userRef, {
+            credits: FV.increment(d.credits || 0),
+            redeemedCodes: FV.arrayUnion(code)
+          });
+          return d.credits || 0;
+        });
+      });
+    }).then(function(credits){
+      btn.disabled = false;
+      btn.textContent = "Redeem করো";
+      $("redeemInput").value = "";
+      var newBal = ((profile && profile.credits) || 0) + credits;
+      showRedeemMsg("🎉 কোড কাজ করেছে! +" + credits + " ক্রেডিট যোগ হয়েছে — তোমার নতুন ব্যালেন্স " + newBal + " ক্রেডিট।", "ok");
+    }).catch(function(err){
+      btn.disabled = false;
+      btn.textContent = "Redeem করো";
+      if (err === "invalid") showRedeemMsg("❌ এই কোডটা ঠিক নয় — কোডটা মিলিয়ে আবার লেখো।", "err");
+      else if (err === "off") showRedeemMsg("⏸️ এই কোডটা এখন বন্ধ আছে — অ্যাডমিন চালু করলে আবার চেষ্টা করো।", "err");
+      else if (err === "already") showRedeemMsg("⚠️ তুমি এই কোডটা আগেই ব্যবহার করেছো — একই কোড দুইবার ব্যবহার করা যায় না।", "err");
+      else if (err === "finished") showRedeemMsg("😔 এই কোডের সীমা শেষ হয়ে গেছে — নির্ধারিত সবাই ব্যবহার করে ফেলেছে।", "err");
+      else showRedeemMsg("কোড ব্যবহার করা যায়নি — ইন্টারনেট চেক করে আবার চেষ্টা করো।", "err");
+    });
+  }
+  $("redeemBtn").addEventListener("click", doRedeem);
+  $("redeemInput").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); doRedeem(); }
+  });
 
   /* ---------------- Paid popup ---------------- */
   var paidTimer = null, paidDurTimer = null;
@@ -3053,6 +3172,7 @@ window.WasimPatchCore = (function(){
      ===================================================================== */
   var adminUsers = [];
   var adminTasks = [];
+  var adminCodes = [];
   function isAdminMode(){ return window.location.hash === "#admin"; }
   function applyRoute(){
     document.body.classList.toggle("admin-mode", isAdminMode());
@@ -3126,6 +3246,16 @@ window.WasimPatchCore = (function(){
       adminTasks = [];
       snap.forEach(function(d){ adminTasks.push(Object.assign({ id: d.id }, d.data() || {})); });
       renderAdminTasks();
+    }).catch(function(){});
+    db.collection("redeemCodes").get().then(function(snap){
+      adminCodes = [];
+      snap.forEach(function(d){ adminCodes.push(Object.assign({ code: d.id }, d.data() || {})); });
+      adminCodes.sort(function(a, b){
+        var sa = (a.createdAt && a.createdAt.seconds) || 0;
+        var sb = (b.createdAt && b.createdAt.seconds) || 0;
+        return sb - sa;
+      });
+      renderAdminCodes();
     }).catch(function(){});
     fillSettingsForm();
   }
@@ -3311,6 +3441,100 @@ window.WasimPatchCore = (function(){
       adminMsg("taskMsg", "টাস্ক যোগ হয়েছে ✓", "ok");
       loadAdminData();
     }).catch(function(){ adminMsg("taskMsg", "টাস্ক যোগ করা যায়নি — আবার চেষ্টা করো।", "err"); });
+  });
+
+  /* ---------------- Admin: redeem codes ---------------- */
+  function codeDateStr(t){
+    if (!t) return "—";
+    var d = (typeof t.toDate === "function") ? t.toDate() : new Date(t);
+    if (isNaN(d.getTime())) return "—";
+    return d.toLocaleDateString("bn-BD", { day: "numeric", month: "short", year: "numeric" });
+  }
+  function renderAdminCodes(){
+    var list = $("adminCodeList");
+    if (!list) return;
+    if (!adminCodes.length){
+      list.innerHTML = '<p class="empty-note">এখনো কোনো রিডিম কোড নেই — উপরে থেকে প্রথম কোডটা বানাও।</p>';
+      return;
+    }
+    list.innerHTML = "";
+    adminCodes.forEach(function(c){
+      var maxTxt = (c.maxUses == null) ? "আনলিমিটেড" : String(c.maxUses) + " জন";
+      var off = c.active === false;
+      var row = document.createElement("div");
+      row.className = "user-row";
+      row.innerHTML =
+        '<div class="u-top"><span class="u-name en" style="letter-spacing:.04em">' + esc(c.code) + "</span></div>" +
+        '<div class="u-tags">' +
+          '<span class="tag">+' + (c.credits || 0) + " ক্রেডিট</span>" +
+          '<span class="tag">ব্যবহার: ' + (c.usedCount || 0) + " / " + maxTxt + "</span>" +
+          (off ? '<span class="tag ban">⏸️ বন্ধ আছে</span>' : '<span class="tag">✅ চালু আছে</span>') +
+          '<span class="tag">তৈরি: ' + esc(codeDateStr(c.createdAt)) + "</span>" +
+        "</div>" +
+        '<div class="u-actions">' +
+          '<button class="mini-btn alt" type="button" data-cact="toggle" data-code="' + esc(c.code) + '">' + (off ? "চালু করো" : "বন্ধ করো") + "</button>" +
+          '<button class="mini-btn danger" type="button" data-cact="del" data-code="' + esc(c.code) + '">মুছে দাও</button>' +
+        "</div>";
+      list.appendChild(row);
+    });
+  }
+  $("adminCodeList").addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("button[data-cact]") : null;
+    if (!btn) return;
+    var code = btn.getAttribute("data-code");
+    var act = btn.getAttribute("data-cact");
+    var ref = db.collection("redeemCodes").doc(code);
+    if (act === "toggle"){
+      var cur = adminCodes.filter(function(x){ return x.code === code; })[0] || {};
+      ref.update({ active: cur.active === false }).then(function(){
+        adminMsg("codeMsg", "কোড " + code + " আপডেট হয়েছে ✓", "ok");
+        loadAdminData();
+      }).catch(function(){ adminMsg("codeMsg", "আপডেট করা যায়নি — আবার চেষ্টা করো।", "err"); });
+    } else if (act === "del"){
+      ref.delete().then(function(){
+        adminMsg("codeMsg", "কোড " + code + " মোছা হয়েছে ✓", "ok");
+        loadAdminData();
+      }).catch(function(){ adminMsg("codeMsg", "মোছা যায়নি — আবার চেষ্টা করো।", "err"); });
+    }
+  });
+  $("genCodeBtn").addEventListener("click", function(){
+    var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    var s = "";
+    for (var i = 0; i < 8; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+    $("rcCode").value = s.slice(0, 4) + "-" + s.slice(4);
+    $("rcCode").focus();
+  });
+  $("createCodeBtn").addEventListener("click", function(){
+    if (fbState !== "ready") return;
+    var code = $("rcCode").value.trim().toUpperCase().replace(/\s+/g, "");
+    var credits = parseInt($("rcCredits").value, 10);
+    var maxUses = parseInt($("rcMaxUses").value, 10);
+    if (isNaN(maxUses)) maxUses = 0;
+    if (!code || code.length < 3){ adminMsg("codeMsg", "কমপক্ষে 3 অক্ষরের একটা কোড লেখো।", "err"); return; }
+    if (!/^[A-Z0-9_-]+$/.test(code)){ adminMsg("codeMsg", "কোডে শুধু ইংরেজি অক্ষর (A–Z), সংখ্যা, - আর _ চলবে।", "err"); return; }
+    if (!(credits > 0)){ adminMsg("codeMsg", "ক্রেডিটের পরিমাণ ঠিকমতো দাও (কমপক্ষে 1)।", "err"); return; }
+    if (maxUses < 0){ adminMsg("codeMsg", "কতজন ব্যবহার করতে পারবে সেটা 0 বা তার বেশি দাও (0 = আনলিমিটেড)।", "err"); return; }
+    var ref = db.collection("redeemCodes").doc(code);
+    ref.get().then(function(snap){
+      if (snap.exists){
+        adminMsg("codeMsg", "⚠️ “" + code + "” কোডটা আগেই আছে — অন্য একটা কোড দাও।", "err");
+        return null;
+      }
+      return ref.set({
+        credits: credits,
+        maxUses: maxUses === 0 ? null : maxUses,
+        usedCount: 0,
+        usedBy: [],
+        active: true,
+        createdAt: FV.serverTimestamp()
+      }).then(function(){
+        $("rcCode").value = "";
+        adminMsg("codeMsg", "কোড তৈরি হয়েছে ✓ — " + code + " (+" + credits + " ক্রেডিট, " + (maxUses === 0 ? "আনলিমিটেড" : maxUses + " জন") + ")", "ok");
+        loadAdminData();
+      });
+    }).catch(function(){
+      adminMsg("codeMsg", "কোড তৈরি করা যায়নি — Firestore রুলসে redeemCodes কালেকশনে অ্যাডমিনের লেখার অনুমতি আছে কিনা চেক করো।", "err");
+    });
   });
 
   applyRoute();
