@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: wasimhd
+    env: static
+    buildCommand: ""
+    staticPublishPath: .
