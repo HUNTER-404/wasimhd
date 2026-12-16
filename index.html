@@ -1050,6 +1050,15 @@ input[type="checkbox"]{accent-color:#c62bf0}
   .watch-progress{height:10px; border-radius:999px; background:var(--panel2); border:1px solid var(--line); overflow:hidden; margin-top:14px}
   .watch-progress i{display:block; height:100%; width:0; background:linear-gradient(90deg,#f5c542,#f59e0b); transition:width .25s linear}
   @media (prefers-reduced-motion: reduce){ .watch-progress i{transition:none} }
+
+  /* ---------- download ad step (ad before patched-video download) ---------- */
+  #downloadAdModal{padding-bottom:max(18px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))}
+  #downloadAdModal .overlay-card{text-align:center}
+  .dl-ad-count{font-size:56px; font-weight:800; line-height:1.1; color:var(--gold); margin:4px 0 0; font-variant-numeric:tabular-nums}
+  .dl-ad-count-label{color:var(--muted); font-size:14.5px; margin:0}
+  #downloadAdModal .watch-progress{margin-top:14px}
+  #downloadAdBtn{width:100%; justify-content:center; margin-top:16px}
+  #downloadAdBtn.waiting{background:var(--panel2); color:var(--muted); box-shadow:none; cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -1630,6 +1639,14 @@ input[type="checkbox"]{accent-color:#c62bf0}
         <div class="form-grid" style="margin-top:14px">
           <label class="check-row"><input type="checkbox" id="setWatchOn" /><span><b>“অ্যাড দেখে ইনকাম” চালু</b><span>চালু থাকলে লগইন করা ইউজাররা অ্যাড দেখে কয়েন কামাতে পারবে</span></span></label>
         </div>
+        <h3 style="margin:26px 0 4px;font-size:18px">⬇️ ডাউনলোডের আগে অ্যাড (Download Ad)</h3>
+        <p class="sub">প্যাচ শেষে ইউজার ডাউনলোড বাটনে চাপ দিলে আগে অ্যাডের ট্যাব খুলবে আর কাউন্টডাউন চলবে; সময় শেষ হলে আসল ডাউনলোড বাটন আসবে। বন্ধ করে দিলে ডাউনলোড সরাসরি আগের মতোই হবে। Premium ইউজারদের ক্ষেত্রেও একই নিয়ম। “সেটিংস সেভ করো” চাপলেই সাইটে সাথে সাথে কার্যকর হবে।</p>
+        <div class="form-grid">
+          <div class="field2"><label for="setDownloadAdTimer">ডাউনলোডের আগে কত সেকেন্ড অপেক্ষা (Countdown)</label><input type="number" id="setDownloadAdTimer" min="0" step="1" /></div>
+        </div>
+        <div class="form-grid" style="margin-top:14px">
+          <label class="check-row"><input type="checkbox" id="setDownloadAdOn" /><span><b>ডাউনলোডের আগে অ্যাড চালু</b><span>চালু থাকলে ডাউনলোডের আগে অ্যাড দেখাবে ও কাউন্টডাউন চলবে</span></span></label>
+        </div>
         <div style="margin-top:16px">
           <button class="mini-btn okb" id="saveSettingsBtn" type="button" style="min-height:48px;padding:11px 22px" disabled>সেটিংস সেভ করো</button>
         </div>
@@ -1713,6 +1730,20 @@ input[type="checkbox"]{accent-color:#c62bf0}
       <a class="announce-link-btn" id="announceLinkBtn" href="#" target="_blank" rel="noopener" hidden>বিস্তারিত দেখো ↗</a>
       <button class="modal-close" id="announceClose" type="button">বন্ধ করো</button>
     </div>
+  </div>
+</div>
+
+<!-- DOWNLOAD AD STEP — ad + countdown before the patched-video download.
+     Cancelling returns to the result screen; the patched file stays put. -->
+<div class="overlay" id="downloadAdModal" role="alertdialog" aria-modal="true" aria-labelledby="downloadAdTitle">
+  <div class="overlay-card">
+    <h2 id="downloadAdTitle">⬇️ ডাউনলোড প্রস্তুত হচ্ছে…</h2>
+    <p id="downloadAdText">অ্যাডটি নতুন ট্যাবে খুলেছে — একটু দেখে এই ট্যাবে ফিরে এসো। কাউন্টডাউন শেষ হলেই ডাউনলোড বাটন চালু হয়ে যাবে। তোমার প্যাচ করা ভিডিও তৈরি আছে, হারাবে না।</p>
+    <div class="dl-ad-count" id="downloadAdCount" aria-live="polite">10</div>
+    <p class="dl-ad-count-label" id="downloadAdCountLabel">সেকেন্ড বাকি</p>
+    <div class="watch-progress" aria-hidden="true"><i id="downloadAdFill"></i></div>
+    <a class="dl-btn waiting" id="downloadAdBtn" href="#" download aria-disabled="true">⏳ অপেক্ষা করো…</a>
+    <button class="modal-close" id="downloadAdCancel" type="button">বাতিল করো — পরে ডাউনলোড করব</button>
   </div>
 </div>
 
@@ -2911,7 +2942,8 @@ window.WasimPatchCore = (function(){
     announceImageUrl: "", announceLinkUrl: "", announceLinkText: "বিস্তারিত দেখো",
     announceDelaySec: 3, announceDurationSec: 0,
     watchAdsEnabled: true, watchAdsCoins: 1, watchAdsTimerSec: 15,
-    watchAdsCooldownSec: 60, watchAdsDailyCap: 20
+    watchAdsCooldownSec: 60, watchAdsDailyCap: 20,
+    downloadAdEnabled: true, downloadAdTimerSec: 10
   };
 
   var auth = null, db = null, FV = null;
@@ -3736,6 +3768,138 @@ window.WasimPatchCore = (function(){
   });
   window.addEventListener("focus", tickWatch);
 
+  /* ---------------- Download ad step ----------------
+     Tapping the patched-video Download button first opens the same
+     Adsterra Smartlink in a new tab and shows a countdown modal;
+     when the countdown ends, the modal's real download button
+     (same blob URL + filename as #dlBtn) takes over. The patched
+     file/blob is never touched: cancelling returns to the result
+     screen and re-tapping Download shows the ad step again. If the
+     popup is blocked the countdown still runs — the user is never
+     trapped. On/off + countdown seconds come from the admin
+     settings (settings/main), defaulting to ON / 10s when the
+     fields are absent; turning it off restores direct download.
+     Premium users see the same step. Only #dlBtn is intercepted —
+     the long-press / open-in-new-tab fallbacks stay as they were. */
+  var dlAd = { open:false, ready:false, endsAt:0, totalMs:0, timerId:null };
+  function downloadAdCfg(){
+    return {
+      enabled: settings.downloadAdEnabled !== false,
+      timerSec: clampInt(settings.downloadAdTimerSec, 10, 0, 600)
+    };
+  }
+  function stopDownloadAdTimer(){
+    if (dlAd.timerId){ clearInterval(dlAd.timerId); dlAd.timerId = null; }
+  }
+  function tickDownloadAd(){
+    if (!dlAd.open || dlAd.ready) return;
+    var leftMs = dlAd.endsAt - Date.now();
+    var fill = $("downloadAdFill");
+    if (fill){
+      var pct = dlAd.totalMs > 0
+        ? Math.max(0, Math.min(100, (1 - leftMs / dlAd.totalMs) * 100))
+        : 100;
+      fill.style.width = pct + "%";
+    }
+    if (leftMs > 0){
+      var leftSec = Math.ceil(leftMs / 1000);
+      $("downloadAdCount").textContent = String(leftSec);
+      $("downloadAdCountLabel").textContent = "সেকেন্ড বাকি";
+      $("downloadAdBtn").textContent = "⏳ অপেক্ষা করো… " + leftSec + " সেকেন্ড";
+      return;
+    }
+    /* Countdown done — hand over the real download. The href and
+       filename were copied from #dlBtn when the step opened, so
+       this downloads exactly the file the result screen offers. */
+    dlAd.ready = true;
+    stopDownloadAdTimer();
+    if (fill) fill.style.width = "100%";
+    $("downloadAdCount").textContent = "✓";
+    $("downloadAdCountLabel").textContent = "হয়ে গেছে!";
+    $("downloadAdText").textContent = "✅ কাউন্টডাউন শেষ — এবার নিচের বাটনে চাপ দিলেই তোমার প্যাচ করা ভিডিও ডাউনলোড হয়ে যাবে।";
+    var btn = $("downloadAdBtn");
+    btn.classList.remove("waiting");
+    btn.removeAttribute("aria-disabled");
+    btn.textContent = "⬇️ এবার ডাউনলোড করুন";
+    btn.focus();
+  }
+  function closeDownloadAd(){
+    stopDownloadAdTimer();
+    dlAd.open = false;
+    dlAd.ready = false;
+    $("downloadAdModal").classList.remove("show");
+  }
+  function openDownloadAd(){
+    var cfg = downloadAdCfg();
+    var src = $("dlBtn");
+    var btn = $("downloadAdBtn");
+    /* Copy the real download target now; the blob stays alive on
+       the result screen whatever happens in this modal. */
+    btn.href = src.href;
+    btn.setAttribute("download", src.getAttribute("download") || "");
+    /* Open the Smartlink inside the click handler so popup blockers
+       allow it (same pattern as watch-ads). A blocked popup only
+       changes the message — the countdown runs either way. */
+    var win = null;
+    try { win = window.open(WATCH_AD_URL, "_blank"); } catch(e) { win = null; }
+    if (win){ try { win.opener = null; } catch(e) {} }
+    $("downloadAdText").textContent = win
+      ? "অ্যাডটি নতুন ট্যাবে খুলেছে — একটু দেখে এই ট্যাবে ফিরে এসো। কাউন্টডাউন শেষ হলেই ডাউনলোড বাটন চালু হয়ে যাবে। তোমার প্যাচ করা ভিডিও তৈরি আছে, হারাবে না।"
+      : "অ্যাডের ট্যাব খোলা যায়নি (ব্রাউজারে পপআপ বন্ধ থাকতে পারে) — তবু কাউন্টডাউন শেষ হলেই ডাউনলোড বাটন চালু হয়ে যাবে। তোমার প্যাচ করা ভিডিও তৈরি আছে, হারাবে না।";
+    dlAd.open = true;
+    dlAd.ready = false;
+    dlAd.totalMs = cfg.timerSec * 1000;
+    dlAd.endsAt = Date.now() + dlAd.totalMs;
+    btn.classList.add("waiting");
+    btn.setAttribute("aria-disabled", "true");
+    btn.textContent = "⏳ অপেক্ষা করো…";
+    var fill = $("downloadAdFill");
+    if (fill) fill.style.width = "0%";
+    $("downloadAdModal").classList.add("show");
+    $("downloadAdCancel").focus();
+    stopDownloadAdTimer();
+    dlAd.timerId = setInterval(tickDownloadAd, 250);
+    tickDownloadAd();
+  }
+  $("dlBtn").addEventListener("click", function(e){
+    if (!downloadAdCfg().enabled) return; /* admin turned it off — direct download */
+    var href = $("dlBtn").getAttribute("href");
+    if (!href || href === "#") return;    /* no patched file yet — nothing to gate */
+    e.preventDefault();
+    if (!dlAd.open) openDownloadAd();
+  });
+  $("downloadAdBtn").addEventListener("click", function(e){
+    if (!dlAd.ready){ e.preventDefault(); return; }
+    /* Real download starts from this anchor; close the step and
+       land back on the result screen. */
+    setTimeout(function(){
+      closeDownloadAd();
+      $("dlBtn").focus();
+    }, 800);
+  });
+  $("downloadAdCancel").addEventListener("click", function(){
+    closeDownloadAd();
+    $("dlBtn").focus();
+  });
+  $("downloadAdModal").addEventListener("click", function(e){
+    if (e.target === this){
+      closeDownloadAd();
+      $("dlBtn").focus();
+    }
+  });
+  document.addEventListener("keydown", function(e){
+    if (dlAd.open && (e.key === "Escape" || e.key === "Esc")){
+      closeDownloadAd();
+      $("dlBtn").focus();
+    }
+  });
+  /* The countdown is wall-clock based, so returning from the ad
+     tab after it ends shows the download button immediately. */
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible") tickDownloadAd();
+  });
+  window.addEventListener("focus", tickDownloadAd);
+
   /* ---------------- Daily bonus ---------------- */
   $("bonusBtn").addEventListener("click", function(){
     if (!currentUser || fbState !== "ready" || !settings.dailyBonusEnabled) return;
@@ -4118,6 +4282,8 @@ window.WasimPatchCore = (function(){
     $("setWatchCooldown").value = (settings.watchAdsCooldownSec != null ? settings.watchAdsCooldownSec : 60);
     $("setWatchCap").value = (settings.watchAdsDailyCap != null ? settings.watchAdsDailyCap : 20);
     $("setWatchOn").checked = settings.watchAdsEnabled !== false;
+    $("setDownloadAdTimer").value = (settings.downloadAdTimerSec != null ? settings.downloadAdTimerSec : 10);
+    $("setDownloadAdOn").checked = settings.downloadAdEnabled !== false;
     /* The form now mirrors the stored settings exactly, so it is
        "clean" — a later settings snapshot may refresh it again.
        Saving stays locked until the stored settings have loaded,
@@ -4171,7 +4337,9 @@ window.WasimPatchCore = (function(){
       watchAdsCoins: Math.max(1, parseInt($("setWatchCoins").value, 10) || 1),
       watchAdsTimerSec: Math.max(1, parseInt($("setWatchTimer").value, 10) || 15),
       watchAdsCooldownSec: isNaN(parseInt($("setWatchCooldown").value, 10)) ? 60 : Math.max(0, parseInt($("setWatchCooldown").value, 10)),
-      watchAdsDailyCap: Math.max(1, parseInt($("setWatchCap").value, 10) || 20)
+      watchAdsDailyCap: Math.max(1, parseInt($("setWatchCap").value, 10) || 20),
+      downloadAdEnabled: $("setDownloadAdOn").checked,
+      downloadAdTimerSec: isNaN(parseInt($("setDownloadAdTimer").value, 10)) ? 10 : Math.max(0, parseInt($("setDownloadAdTimer").value, 10))
     };
     /* Keep the Telegram default if the admin clears the field. */
     if (!data.contactTelegram) data.contactTelegram = DEFAULT_TELEGRAM_URL;
