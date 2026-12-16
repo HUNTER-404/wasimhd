@@ -386,6 +386,56 @@
   .pbar{height:12px; border-radius:99px; background:var(--panel2); border:1px solid var(--line); overflow:hidden}
   .pbar i{display:block; height:100%; width:0%; background:var(--red); border-radius:99px; transition:width .25s ease}
   .pstatus{margin-top:9px; font-size:15px; color:var(--ink2); display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  /* Prominent progress card — file reading, engine download and
+     patching all show here: big label, big %, thick animated bar,
+     file name/size and a detail line (MB / speed / ETA / elapsed).
+     Impossible to miss on a phone, in light or dark theme. */
+  .work-card{
+    margin-top:20px; padding:18px; border-radius:18px;
+    background:var(--grad-soft); border:2px solid #c62bf0;
+    box-shadow:0 14px 34px rgba(198,43,240,.22);
+  }
+  .work-card[hidden]{display:none}
+  .work-head{display:flex; align-items:center; gap:12px}
+  .work-spin{
+    width:26px; height:26px; flex:none; border-radius:50%;
+    border:3.5px solid var(--line2); border-top-color:#c62bf0;
+    animation:workSpin .8s linear infinite;
+  }
+  .work-card.done .work-spin{
+    animation:none; border-color:var(--ok); background:var(--ok); color:#fff;
+    display:grid; place-items:center; font-size:15px; font-weight:800;
+  }
+  @keyframes workSpin{to{transform:rotate(360deg)}}
+  .work-label{flex:1; min-width:0; font-size:19px; font-weight:800; line-height:1.35; color:var(--ink)}
+  .work-pct{flex:none; font-family:"Sora",sans-serif; font-size:30px; font-weight:800; line-height:1; color:#c62bf0; font-variant-numeric:tabular-nums}
+  .work-file{margin:10px 0 0; font-size:15px; font-weight:700; color:var(--ink2); word-break:break-all}
+  .work-bar{height:20px; margin-top:14px; border-radius:99px; background:var(--panel); border:1.5px solid var(--line2); overflow:hidden}
+  .work-bar i{
+    display:block; height:100%; width:0%; border-radius:99px;
+    background:var(--grad); transition:width .3s ease;
+    background-image:linear-gradient(45deg, rgba(255,255,255,.28) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.28) 50%, rgba(255,255,255,.28) 75%, transparent 75%), var(--grad);
+    background-size:28px 28px, 100% 100%;
+    animation:workStripes .7s linear infinite;
+  }
+  .work-card.done .work-bar i{animation:none; background:var(--ok)}
+  @keyframes workStripes{to{background-position:28px 0, 0 0}}
+  /* No exact % for this step: a sliding bar, never a frozen screen. */
+  .work-bar.indeterminate i{width:38% !important; transition:none; animation:workSlide 1.15s ease-in-out infinite, workStripes .7s linear infinite}
+  @keyframes workSlide{0%{margin-left:-38%}100%{margin-left:100%}}
+  .work-detail{margin:11px 0 0; font-size:16px; font-weight:600; color:var(--ink2); line-height:1.5}
+  .work-card .steps{margin-top:16px}
+  .progress-wrap.selecting .steps{display:none}
+  @media (max-width:560px){
+    .work-card{padding:16px 14px}
+    .work-label{font-size:17.5px}
+    .work-pct{font-size:26px}
+    .work-bar{height:22px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .work-spin,.work-bar i,.work-bar.indeterminate i{animation:none}
+    .work-bar.indeterminate i{width:100% !important; margin-left:0}
+  }
   .steps{list-style:none; margin:14px 0 0; padding:0; display:grid; gap:6px}
   .steps li{display:flex; gap:10px; align-items:center; color:var(--muted); font-size:15px}
   .steps li .st{
@@ -1049,16 +1099,58 @@ input[type="checkbox"]{accent-color:#c62bf0}
   #watchCard .sub strong{color:var(--gold)}
   .watch-progress{height:10px; border-radius:999px; background:var(--panel2); border:1px solid var(--line); overflow:hidden; margin-top:14px}
   .watch-progress i{display:block; height:100%; width:0; background:linear-gradient(90deg,#f5c542,#f59e0b); transition:width .25s linear}
-  @media (prefers-reduced-motion: reduce){ .watch-progress i{transition:none} }
+  .watch-earn{margin:14px 0; padding:12px 14px; border:1px solid var(--line); border-radius:14px; background:var(--panel2)}
+  .watch-earn-top{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+  .watch-earn-text{font-weight:700; color:var(--gold); font-size:15.5px; line-height:1.45}
+  .watch-earn-pips{display:flex; gap:7px; flex:none}
+  .watch-earn-pips i{width:15px; height:15px; border-radius:50%; border:2px solid var(--gold); background:transparent; box-sizing:border-box}
+  .watch-earn-pips i.done{background:linear-gradient(135deg,#f5c542,#f59e0b)}
+  .watch-earn-bar{height:10px; border-radius:999px; background:var(--panel); border:1px solid var(--line); overflow:hidden; margin-top:10px}
+  .watch-earn-bar i{display:block; height:100%; width:0; background:linear-gradient(90deg,#f5c542,#f59e0b); transition:width .35s ease}
+  @media (prefers-reduced-motion: reduce){ .watch-progress i,.watch-earn-bar i{transition:none} }
 
   /* ---------- download ad step (ad before patched-video download) ---------- */
   #downloadAdModal{padding-bottom:max(18px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))}
-  #downloadAdModal .overlay-card{text-align:center}
-  .dl-ad-count{font-size:56px; font-weight:800; line-height:1.1; color:var(--gold); margin:4px 0 0; font-variant-numeric:tabular-nums}
-  .dl-ad-count-label{color:var(--muted); font-size:14.5px; margin:0}
-  #downloadAdModal .watch-progress{margin-top:14px}
-  #downloadAdBtn{width:100%; justify-content:center; margin-top:16px}
+  #downloadAdModal .overlay-card{text-align:center; position:relative; padding-top:34px}
+  #downloadAdTitle{padding:0 44px}
+  /* Big, obvious ✕ — always visible during the countdown so users
+     know how to get back to the result/download screen. */
+  .dl-ad-x{
+    position:absolute; top:12px; right:12px; z-index:3;
+    width:52px; height:52px; min-height:52px; border-radius:50%; cursor:pointer;
+    border:2px solid var(--line2); background:var(--panel2); color:var(--ink);
+    font-size:27px; font-weight:700; line-height:1;
+    display:grid; place-items:center; box-shadow:var(--shadow);
+  }
+  .dl-ad-x:hover,.dl-ad-x:focus-visible{background:var(--err-bg); color:var(--err-ink); border-color:var(--err-ink); outline:none}
+  #downloadAdText{font-size:16px; line-height:1.65}
+  .dl-ad-count{
+    width:104px; height:104px; margin:14px auto 0; border-radius:50%;
+    display:grid; place-items:center;
+    border:5px solid var(--gold); background:var(--gold-bg);
+    font-size:48px; font-weight:800; line-height:1; color:var(--gold);
+    font-variant-numeric:tabular-nums;
+  }
+  .dl-ad-count-label{color:var(--muted); font-size:15px; font-weight:700; margin:9px 0 0}
+  #downloadAdModal .watch-progress{margin-top:16px; height:14px}
+  #downloadAdBtn{width:100%; justify-content:center; margin-top:18px; font-size:18.5px; min-height:58px}
   #downloadAdBtn.waiting{background:var(--panel2); color:var(--muted); box-shadow:none; cursor:not-allowed}
+  #downloadAdModal.ready .dl-ad-count{border-color:var(--ok); background:var(--cyan-soft); color:var(--ok)}
+  #downloadAdModal.ready #downloadAdBtn{animation:dlReadyPulse 1.2s ease-in-out infinite}
+  @keyframes dlReadyPulse{50%{transform:scale(1.025)}}
+  @media (prefers-reduced-motion: reduce){ #downloadAdModal.ready #downloadAdBtn{animation:none} }
+
+  /* ---------- friendly error popup (Bengali, no technical details) ---------- */
+  #errorModal{z-index:10000; padding-bottom:max(18px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))}
+  #errorModal .overlay-card{text-align:center; max-width:420px}
+  .error-icon{width:64px; height:64px; margin:0 auto 14px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:32px;
+    background:var(--err-bg); border:1.5px solid var(--err-ink)}
+  #errorModal h2{font-size:22px}
+  #errorMsg{font-size:16px; line-height:1.6}
+  #errorOkBtn{width:100%; border:0; border-radius:12px; cursor:pointer; margin-top:8px;
+    background:linear-gradient(135deg,#f5c542,#f59e0b); color:#2a1c00;
+    font:inherit; font-weight:800; font-size:16px; padding:12px; min-height:52px}
 </style>
 </head>
 <body>
@@ -1228,7 +1320,7 @@ input[type="checkbox"]{accent-color:#c62bf0}
       <div class="acct-actions">
         <button class="action-btn" id="bonusBtn" type="button">🎁 Daily Bonus নাও</button>
         <button class="action-btn alt" id="tasksBtn" type="button">✅ Tasks — ফ্রি ক্রেডিট কামাও</button>
-        <button class="action-btn watch" id="watchBtn" type="button">📺 অ্যাড দেখে ইনকাম (+1 কয়েন)</button>
+        <button class="action-btn watch" id="watchBtn" type="button">📺 অ্যাড দেখে ইনকাম (২টি অ্যাডে ১ কয়েন)</button>
       </div>
       <p class="acct-note" id="bonusNote"></p>
     </div>
@@ -1247,8 +1339,15 @@ input[type="checkbox"]{accent-color:#c62bf0}
   <section class="card" id="watchCard" hidden>
     <div class="card-pad">
       <h2>📺 অ্যাড দেখে ইনকাম</h2>
-      <p class="sub">একটা অ্যাড দেখলেই <strong>+<span id="watchCoinsAmt">1</span> কয়েন</strong> পাবে — কয়েন সরাসরি তোমার ক্রেডিট ব্যালেন্সে যোগ হয়ে যাবে। বাটনে চাপ দিলে অ্যাডটা নতুন ট্যাবে খুলবে; সেখানে <span id="watchTimerAmt">15</span> সেকেন্ড থাকার পর এই ট্যাবে ফিরে এলেই কয়েন যোগ হবে।</p>
-      <button class="action-btn watch watch-start" id="watchAdBtn" type="button">📺 অ্যাড দেখো (+1 কয়েন)</button>
+      <p class="sub"><strong><span id="watchViewsAmt">২</span>টি অ্যাড দেখলেই +<span id="watchCoinsAmt">১</span> কয়েন</strong> পাবে — একটা একটা করে অ্যাড দেখো, অগ্রগতি পূর্ণ হলেই কয়েন সরাসরি তোমার ক্রেডিট ব্যালেন্সে যোগ হয়ে যাবে। বাটনে চাপ দিলে অ্যাডটা নতুন ট্যাবে খুলবে; সেখানে <span id="watchTimerAmt">১৫</span> সেকেন্ড থাকার পর এই ট্যাবে ফিরে এলেই সেই অ্যাডটা গণনা হবে। অগ্রগতি সেভ থাকে — আজ একটা দেখলে কাল আরেকটা দেখলেও কয়েন পাবে।</p>
+      <div class="watch-earn" id="watchEarnBox">
+        <div class="watch-earn-top">
+          <span class="watch-earn-text" id="watchProgressText" aria-live="polite">অগ্রগতি: ০/২ — ২টি অ্যাড দেখলেই ১ কয়েন</span>
+          <span class="watch-earn-pips" id="watchPips" aria-hidden="true"></span>
+        </div>
+        <div class="watch-earn-bar" aria-hidden="true"><i id="watchEarnFill"></i></div>
+      </div>
+      <button class="action-btn watch watch-start" id="watchAdBtn" type="button">📺 অ্যাড দেখো (২টি দেখলেই ১ কয়েন)</button>
       <div class="watch-progress" id="watchProgress" hidden><i id="watchProgressFill"></i></div>
       <div class="auth-msg" id="watchMsg" role="alert"></div>
       <p class="acct-note" id="watchNote"></p>
@@ -1372,21 +1471,37 @@ input[type="checkbox"]{accent-color:#c62bf0}
       <div class="warn" id="sizeWarn"></div>
       <div class="warn" id="engineWarn"></div>
 
+      <div class="work-card" id="engineProgress" hidden role="status" aria-live="polite">
+        <div class="work-head">
+          <span class="work-spin" aria-hidden="true"></span>
+          <span class="work-label" id="engineProgLabel">প্রসেসিং ইঞ্জিন ডাউনলোড হচ্ছে…</span>
+          <span class="work-pct" id="engineProgPct"></span>
+        </div>
+        <div class="work-bar indeterminate" id="engineProgBar"><i id="engineProgFill"></i></div>
+        <p class="work-detail" id="engineProgDetail">একটু অপেক্ষা করো — ডাউনলোড শেষ হলেই প্যাচ করা যাবে।</p>
+      </div>
+
       <p class="engine-status" id="engineStatus" role="status">
         <span class="es-dot" id="esDot"></span>
-        <span id="esText">ডিফল্ট প্যাচ (দ্রুত re-wrap) ইঞ্জিন ছাড়াই সাথে সাথে হয় — কোনো ডাউনলোড লাগে না। প্রসেসিং ইঞ্জিন (~31 MB) লাগে শুধু Re-encode চালু করলে, বা কোনো ফাইলে দ্রুত পদ্ধতি না চললে — তখন Patch চাপার আগেই সতর্ক করা হয়।</span>
+        <span id="esText">সাধারণ প্যাচ সাথে সাথে হয় — কোনো ডাউনলোড লাগে না। Re-encode চালু করলে বা কোনো ফাইলে দরকার হলে একবার প্রসেসিং ইঞ্জিন (~৩১ MB) নামবে, অগ্রগতি উপরে বড় বারে দেখাবে।</span>
         <button class="es-retry" id="engineRetry" type="button" hidden>আবার চেষ্টা করো</button>
       </p>
 
       <button class="patch-btn" id="patchBtn" type="button" disabled>আগে একটা ভিডিও বেছে নাও</button>
 
-      <div class="progress-wrap" id="progressWrap" aria-live="polite">
-        <div class="pbar"><i id="pFill"></i></div>
-        <div class="pstatus"><span id="pText">প্রস্তুত হচ্ছে…</span><span id="pPct"></span></div>
+      <div class="progress-wrap work-card" id="progressWrap" aria-live="polite">
+        <div class="work-head">
+          <span class="work-spin" id="pSpin" aria-hidden="true"></span>
+          <span class="work-label" id="pText">প্রস্তুত হচ্ছে…</span>
+          <span class="work-pct" id="pPct"></span>
+        </div>
+        <p class="work-file" id="pFile" hidden></p>
+        <div class="work-bar" id="pBar"><i id="pFill"></i></div>
+        <p class="work-detail" id="pDetail"></p>
         <ul class="steps">
-          <li id="st1"><span class="st">1</span> <span id="st1Text">দ্রুত re-wrap (ইঞ্জিন ছাড়া) — না হলে প্রসেসিং ইঞ্জিন লোড</span></li>
-          <li id="st2"><span class="st">2</span> <span id="st2Text">Silent-tail (+0.35s) ও দ্বিতীয় অডিও ট্র্যাক যোগ হচ্ছে</span></li>
-          <li id="st3"><span class="st">3</span> <span id="st3Text">Patched MP4 তৈরি — ডাউনলোডের জন্য রেডি</span></li>
+          <li id="st1"><span class="st">1</span> <span id="st1Text">ফাইল পড়া হচ্ছে</span></li>
+          <li id="st2"><span class="st">2</span> <span id="st2Text">প্যাচ হচ্ছে…</span></li>
+          <li id="st3"><span class="st">3</span> <span id="st3Text">ডাউনলোড প্রস্তুত</span></li>
         </ul>
       </div>
 
@@ -1594,7 +1709,7 @@ input[type="checkbox"]{accent-color:#c62bf0}
       <!-- settings -->
       <section class="admin-sec" id="settingsSec">
         <h2>সাইট সেটিংস</h2>
-        <p class="sub">“সেটিংস সেভ করো” চাপলে মানগুলো Firestore-এ স্থায়ীভাবে সেভ থাকে — পেজ রিলোড করলেও বা পরে আবার প্যানেলে এলেও আগের দেওয়া মানগুলোই ফর্মে দেখাবে, প্রতিবার নতুন করে লিখতে হবে না। সেভ হলেই সাইটে সাথে সাথে কার্যকর হয়।</p>
+        <p class="sub">“সেটিংস সেভ করো” চাপলে মানগুলো স্থায়ীভাবে সেভ থাকে — পেজ রিলোড করলেও বা পরে আবার প্যানেলে এলেও আগের দেওয়া মানগুলোই ফর্মে দেখাবে, প্রতিবার নতুন করে লিখতে হবে না। সেভ হলেই সাইটে সাথে সাথে কার্যকর হয়।</p>
         <div class="form-grid">
           <div class="field2"><label for="setPhone">যোগাযোগের ফোন নম্বর (পেইড পপআপে)</label><input type="text" id="setPhone" placeholder="01XXXXXXXXX" /></div>
           <div class="field2"><label for="setEmail">যোগাযোগের Gmail (পেইড পপআপে)</label><input type="email" id="setEmail" placeholder="wasimmoulik@gmail.com" /></div>
@@ -1629,12 +1744,13 @@ input[type="checkbox"]{accent-color:#c62bf0}
           <label class="check-row"><input type="checkbox" id="setAnnounceOn" /><span><b>অ্যানাউন্সমেন্ট পপআপ চালু</b><span>চালু থাকলে সাইটে ঢোকার পর নির্দিষ্ট সময়ে পপআপটা দেখাবে (লগইনের আগেও)</span></span></label>
         </div>
         <h3 style="margin:26px 0 4px;font-size:18px">📺 অ্যাড দেখে ইনকাম (Watch Ads)</h3>
-        <p class="sub">ইউজার অ্যাড দেখলে কত কয়েন (ক্রেডিট) পাবে, কত সেকেন্ড অ্যাডের ট্যাবে থাকতে হবে, দুই অ্যাডের মাঝে কত সেকেন্ড বিরতি থাকবে আর দিনে সর্বোচ্চ কতবার কয়েন পাওয়া যাবে — সব এখান থেকে ঠিক করা যাবে। “সেটিংস সেভ করো” চাপলেই সাইটে সাথে সাথে কার্যকর হবে।</p>
+        <p class="sub">কয়টি অ্যাড দেখলে কয়েন পাবে (ডিফল্ট: ২টি অ্যাডে ১ কয়েন — অগ্রগতি একটা একটা করে বাড়বে, পূর্ণ হলেই কয়েন যোগ হবে), এক সেট শেষ হলে কত কয়েন (ক্রেডিট) পাবে, কত সেকেন্ড অ্যাডের ট্যাবে থাকতে হবে, দুই অ্যাডের মাঝে কত সেকেন্ড বিরতি থাকবে আর দিনে সর্বোচ্চ কতবার অ্যাড দেখতে পারবে — সব এখান থেকে ঠিক করা যাবে। ইউজারের অগ্রগতি সেভ থাকে, পরের দিনেও থেকে যায়। “সেটিংস সেভ করো” চাপলেই সাইটে সাথে সাথে কার্যকর হবে।</p>
         <div class="form-grid">
-          <div class="field2"><label for="setWatchCoins">একটা অ্যাড দেখলে কত কয়েন পাবে</label><input type="number" id="setWatchCoins" min="1" step="1" /></div>
+          <div class="field2"><label for="setWatchViews">কয়টি অ্যাড দেখলে কয়েন পাবে</label><input type="number" id="setWatchViews" min="1" step="1" /></div>
+          <div class="field2"><label for="setWatchCoins">সবগুলো অ্যাড দেখা শেষ হলে কত কয়েন পাবে</label><input type="number" id="setWatchCoins" min="1" step="1" /></div>
           <div class="field2"><label for="setWatchTimer">অ্যাডের ট্যাবে কত সেকেন্ড থাকতে হবে (Timer)</label><input type="number" id="setWatchTimer" min="1" step="1" /></div>
           <div class="field2"><label for="setWatchCooldown">দুই অ্যাডের মাঝে বিরতি (Cooldown, সেকেন্ড)</label><input type="number" id="setWatchCooldown" min="0" step="1" /></div>
-          <div class="field2"><label for="setWatchCap">দিনে সর্বোচ্চ কতবার কয়েন পাবে (Daily cap)</label><input type="number" id="setWatchCap" min="1" step="1" /></div>
+          <div class="field2"><label for="setWatchCap">দিনে সর্বোচ্চ কতবার অ্যাড দেখতে পারবে (Daily cap)</label><input type="number" id="setWatchCap" min="1" step="1" /></div>
         </div>
         <div class="form-grid" style="margin-top:14px">
           <label class="check-row"><input type="checkbox" id="setWatchOn" /><span><b>“অ্যাড দেখে ইনকাম” চালু</b><span>চালু থাকলে লগইন করা ইউজাররা অ্যাড দেখে কয়েন কামাতে পারবে</span></span></label>
@@ -1735,15 +1851,27 @@ input[type="checkbox"]{accent-color:#c62bf0}
 
 <!-- DOWNLOAD AD STEP — ad + countdown before the patched-video download.
      Cancelling returns to the result screen; the patched file stays put. -->
-<div class="overlay" id="downloadAdModal" role="alertdialog" aria-modal="true" aria-labelledby="downloadAdTitle">
+<div class="overlay" id="downloadAdModal" role="alertdialog" aria-modal="true" aria-labelledby="downloadAdTitle" aria-describedby="downloadAdText">
   <div class="overlay-card">
+    <button class="dl-ad-x" id="downloadAdX" type="button" aria-label="বন্ধ করে আগের অপশনে ফিরে যাও" title="বন্ধ করে আগের অপশনে ফিরে যাও">✕</button>
     <h2 id="downloadAdTitle">⬇️ ডাউনলোড প্রস্তুত হচ্ছে…</h2>
-    <p id="downloadAdText">অ্যাডটি নতুন ট্যাবে খুলেছে — একটু দেখে এই ট্যাবে ফিরে এসো। কাউন্টডাউন শেষ হলেই ডাউনলোড বাটন চালু হয়ে যাবে। তোমার প্যাচ করা ভিডিও তৈরি আছে, হারাবে না।</p>
-    <div class="dl-ad-count" id="downloadAdCount" aria-live="polite">10</div>
+    <p id="downloadAdText">অ্যাডটি নতুন ট্যাবে খুলেছে। অ্যাড দেখা শেষ হলে এই পেজে ফিরে এসো — কাউন্টডাউন শেষ হলেই ডাউনলোড বাটন আসবে। ফিরে যেতে চাইলে উপরের ✕ চিহ্নে চাপ দাও, আগের অপশনে ফিরে যাবে। তোমার প্যাচ করা ভিডিও তৈরি আছে, হারাবে না।</p>
+    <div class="dl-ad-count" id="downloadAdCount" aria-live="polite">১০</div>
     <p class="dl-ad-count-label" id="downloadAdCountLabel">সেকেন্ড বাকি</p>
     <div class="watch-progress" aria-hidden="true"><i id="downloadAdFill"></i></div>
     <a class="dl-btn waiting" id="downloadAdBtn" href="#" download aria-disabled="true">⏳ অপেক্ষা করো…</a>
     <button class="modal-close" id="downloadAdCancel" type="button">বাতিল করো — পরে ডাউনলোড করব</button>
+  </div>
+</div>
+
+<!-- FRIENDLY ERROR POPUP — every failure is explained here in simple
+     Bengali; technical details never reach this popup. -->
+<div class="overlay" id="errorModal" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle" aria-describedby="errorMsg">
+  <div class="overlay-card">
+    <div class="error-icon" aria-hidden="true">⚠️</div>
+    <h2 id="errorTitle">দুঃখিত, একটা সমস্যা হয়েছে</h2>
+    <p id="errorMsg">কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করো।</p>
+    <button id="errorOkBtn" type="button">ঠিক আছে</button>
   </div>
 </div>
 
@@ -2941,7 +3069,7 @@ window.WasimPatchCore = (function(){
     announceEnabled: false, announceTitle: "", announceMessage: "",
     announceImageUrl: "", announceLinkUrl: "", announceLinkText: "বিস্তারিত দেখো",
     announceDelaySec: 3, announceDurationSec: 0,
-    watchAdsEnabled: true, watchAdsCoins: 1, watchAdsTimerSec: 15,
+    watchAdsEnabled: true, watchAdsViewsPerReward: 2, watchAdsCoins: 1, watchAdsTimerSec: 15,
     watchAdsCooldownSec: 60, watchAdsDailyCap: 20,
     downloadAdEnabled: true, downloadAdTimerSec: 10
   };
@@ -2959,6 +3087,63 @@ window.WasimPatchCore = (function(){
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
       return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
     });
+  }
+  /* ---------------- Friendly error popup ----------------
+     Every failure the user can hit (login, signup, credits, bonus,
+     tasks, watch-ads, redeem, patch/download, admin save) is shown
+     in this one popup, in simple Bengali. Raw technical details —
+     error codes, database paths, stack traces — NEVER reach the
+     popup or any other user-facing text; the original error goes
+     to the console only, for debugging. */
+  var errorLastFocus = null;
+  function showFriendlyError(message, title, err){
+    if (err && window.console && console.error) console.error(err);
+    var modal = $("errorModal");
+    if (!modal) return;
+    /* The popup has its own icon, so drop any leading emoji. */
+    var msg = String(message || "").replace(/^[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\s]+/u, "");
+    $("errorTitle").textContent = title || "দুঃখিত, একটা সমস্যা হয়েছে";
+    $("errorMsg").textContent = msg || "কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করো।";
+    if (!modal.classList.contains("show")){
+      errorLastFocus = document.activeElement;
+      modal.classList.add("show");
+    }
+    var ok = $("errorOkBtn");
+    if (ok) ok.focus();
+  }
+  function hideFriendlyError(){
+    var modal = $("errorModal");
+    if (!modal || !modal.classList.contains("show")) return;
+    modal.classList.remove("show");
+    if (errorLastFocus && errorLastFocus.focus) errorLastFocus.focus();
+    errorLastFocus = null;
+  }
+  /* Exposed for the patch-engine script block below. */
+  window.WasimErrorPopup = showFriendlyError;
+  $("errorOkBtn").addEventListener("click", hideFriendlyError);
+  $("errorModal").addEventListener("click", function(e){
+    if (e.target === $("errorModal")) hideFriendlyError();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" || e.key === "Esc") hideFriendlyError();
+  });
+  /* Map a backend error to a short, friendly Bengali cause. The
+     fallback is the caller's own context-specific sentence. */
+  function friendlyErrorBn(err, fallback){
+    var code = String((err && err.code) || "");
+    if (/network|unavailable|deadline-exceeded/i.test(code))
+      return "ইন্টারনেট সংযোগে সমস্যা হচ্ছে — সংযোগটা চেক করে আবার চেষ্টা করো।";
+    if (/permission-denied/i.test(code))
+      return "এই কাজটা এখন করা যাচ্ছে না — লগইন ঠিক আছে কিনা দেখে আবার চেষ্টা করো, না হলে অ্যাডমিনকে জানাও।";
+    if (/unauthenticated/i.test(code))
+      return "তোমার লগইনের মেয়াদ শেষ হয়ে গেছে — আবার লগইন করে চেষ্টা করো।";
+    if (/resource-exhausted/i.test(code))
+      return "আজকের সীমা শেষ হয়ে গেছে — কিছুক্ষণ পর বা কাল আবার চেষ্টা করো।";
+    if (/already-exists/i.test(code))
+      return "এটা আগেই আছে — অন্য কিছু দিয়ে আবার চেষ্টা করো।";
+    if (/not-found/i.test(code))
+      return "যা খুঁজছো তা পাওয়া যাচ্ছে না — আবার চেষ্টা করো, না হলে অ্যাডমিনকে জানাও।";
+    return fallback || "কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করো।";
   }
   function todayStr(){
     var d = new Date();
@@ -2984,7 +3169,9 @@ window.WasimPatchCore = (function(){
   function fbDown(msg){
     if (fbState === "down") return;
     fbState = "down";
-    showFbBanner(msg || "⚠️ সার্ভারের (Firebase) সাথে সংযোগ করা যাচ্ছে না — লগইন ও ক্রেডিট সিস্টেম এখন কাজ করছে না। ইন্টারনেট সংযোগ চেক করে পেজটা রিলোড দাও। সমস্যা থাকলে বুঝতে হবে Firebase Console-এ Auth ও Firestore চালু করা বাকি আছে।");
+    var text = msg || "সার্ভারের সাথে সংযোগ করা যাচ্ছে না — লগইন ও ক্রেডিট সিস্টেম এখন কাজ করছে না। ইন্টারনেট সংযোগ চেক করে পেজটা রিলোড দাও।";
+    showFbBanner("⚠️ " + text);
+    showFriendlyError(text, "সংযোগে সমস্যা হচ্ছে");
   }
 
   /* ---------------- Firebase init ---------------- */
@@ -2996,7 +3183,8 @@ window.WasimPatchCore = (function(){
     FV = firebase.firestore.FieldValue;
     fbState = "ready";
   } catch(e) {
-    fbDown("⚠️ Firebase লোড হয়নি — ইন্টারনেট সংযোগ চেক করে পেজটা রিলোড দাও। লগইন ছাড়া ভিডিও প্যাচ করা যাবে না।");
+    if (window.console && console.error) console.error(e);
+    fbDown("সাইট ঠিকমতো লোড হয়নি — ইন্টারনেট সংযোগ চেক করে পেজটা রিলোড দাও। লগইন ছাড়া ভিডিও প্যাচ করা যাবে না।");
   }
 
   /* ---------------- Settings (live) ---------------- */
@@ -3087,7 +3275,7 @@ window.WasimPatchCore = (function(){
         lastBonusDate: "",
         claimedTasks: [],
         redeemedCodes: [],
-        adWatchDate: "", adWatchCount: 0, adWatchLastAt: 0,
+        adWatchDate: "", adWatchCount: 0, adWatchLastAt: 0, adWatchProgress: 0,
         createdAt: FV.serverTimestamp()
       };
       return ref.set(data).then(function(){ return data; });
@@ -3170,7 +3358,12 @@ window.WasimPatchCore = (function(){
         if (t.active !== false) tasksCache.push(Object.assign({ id: d.id }, t));
       });
       renderTasks();
-    }, function(){});
+    }, function(err){
+      if (window.console && console.error) console.error(err);
+      showFriendlyError(
+        friendlyErrorBn(err, "টাস্কের তালিকা লোড করা যায়নি — পেজটা রিলোড দিয়ে আবার চেষ্টা করো।"),
+        "টাস্ক লোড হয়নি", err);
+    });
   }
   function renderTasks(){
     var list = $("taskList");
@@ -3218,9 +3411,12 @@ window.WasimPatchCore = (function(){
       claimedTasks: FV.arrayUnion(t.id)
     }).then(function(){
       btn.textContent = "✓ নেওয়া হয়েছে";
-    }).catch(function(){
+    }).catch(function(err){
       btn.disabled = false;
       btn.textContent = "আবার চেষ্টা করো";
+      showFriendlyError(
+        friendlyErrorBn(err, "টাস্কের ক্রেডিট যোগ করা যায়নি — আবার চেষ্টা করো।"),
+        "টাস্কের ক্রেডিট পাওয়া যায়নি", err);
     });
   }
 
@@ -3233,6 +3429,7 @@ window.WasimPatchCore = (function(){
     var m = $("redeemMsg");
     m.textContent = msg;
     m.className = "auth-msg show " + (kind || "err");
+    if ((kind || "err") === "err") showFriendlyError(msg, "কোড ব্যবহার করা যায়নি");
   }
   function renderRedeemHistory(){
     var box = $("redeemHistory");
@@ -3291,7 +3488,10 @@ window.WasimPatchCore = (function(){
       else if (err === "off") showRedeemMsg("⏸️ এই কোডটা এখন বন্ধ আছে — অ্যাডমিন চালু করলে আবার চেষ্টা করো।", "err");
       else if (err === "already") showRedeemMsg("⚠️ তুমি এই কোডটা আগেই ব্যবহার করেছো — একই কোড দুইবার ব্যবহার করা যায় না।", "err");
       else if (err === "finished") showRedeemMsg("😔 এই কোডের সীমা শেষ হয়ে গেছে — নির্ধারিত সবাই ব্যবহার করে ফেলেছে।", "err");
-      else showRedeemMsg("কোড ব্যবহার করা যায়নি — ইন্টারনেট চেক করে আবার চেষ্টা করো।", "err");
+      else {
+        if (window.console && console.error) console.error(err);
+        showRedeemMsg(friendlyErrorBn(err, "কোড ব্যবহার করা যায়নি — আবার চেষ্টা করো।"), "err");
+      }
     });
   }
   $("redeemBtn").addEventListener("click", doRedeem);
@@ -3456,6 +3656,7 @@ window.WasimPatchCore = (function(){
     var m = $("authMsg");
     m.textContent = msg;
     m.className = "auth-msg show " + (kind || "err");
+    if ((kind || "err") === "err") showFriendlyError(msg);
   }
   function clearAuthMsg(){ $("authMsg").className = "auth-msg"; }
   function setAuthMode(mode){
@@ -3476,22 +3677,30 @@ window.WasimPatchCore = (function(){
     if (g && !g.hidden) g.scrollIntoView({ behavior:"smooth", block:"start" });
     else $("authCard").scrollIntoView({ behavior:"smooth", block:"center" });
   });
+  /* Login/signup failures in simple Bengali — the raw error code
+     is logged to the console only, never shown to the user. */
   function authErrorBn(err){
-    var code = (err && err.code) || "";
+    if (err && window.console && console.error) console.error(err);
+    var code = String((err && err.code) || "");
     var map = {
-      "auth/invalid-email": "ইমেইলটা ঠিকমতো লেখা হয়নি।",
+      "auth/invalid-email": "ইমেইলটা ঠিকমতো লেখা হয়নি — মিলিয়ে আবার লেখো।",
       "auth/user-not-found": "এই ইমেইলে কোনো অ্যাকাউন্ট নেই — আগে অ্যাকাউন্ট খোলো।",
       "auth/wrong-password": "পাসওয়ার্ড মিলছে না — আবার চেষ্টা করো।",
       "auth/invalid-credential": "ইমেইল বা পাসওয়ার্ড মিলছে না — আবার চেষ্টা করো।",
       "auth/email-already-in-use": "এই ইমেইলে আগেই অ্যাকাউন্ট আছে — লগইন করো।",
-      "auth/weak-password": "পাসওয়ার্ড কমপক্ষে 6 অক্ষরের হতে হবে।",
-      "auth/operation-not-allowed": "Firebase Console-এ এই লগইন পদ্ধতিটা এখনো চালু করা হয়নি — অ্যাডমিনকে জানাও।",
-      "auth/configuration-not-found": "Firebase Console-এ Authentication এখনো সেটআপ করা হয়নি — অ্যাডমিনকে জানাও।",
+      "auth/weak-password": "পাসওয়ার্ডটা আরেকটু শক্ত করো — কমপক্ষে ৬ অক্ষরের হতে হবে।",
+      "auth/user-disabled": "এই অ্যাকাউন্টটা বন্ধ করা আছে — অ্যাডমিনের সাথে যোগাযোগ করো।",
+      "auth/too-many-requests": "অনেকবার চেষ্টা করা হয়ে গেছে — কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করো।",
       "auth/popup-closed-by-user": "Google লগইনের উইন্ডোটা বন্ধ করে দেওয়া হয়েছে — আবার চেষ্টা করো।",
+      "auth/cancelled-popup-request": "Google লগইন বাতিল হয়ে গেছে — আবার চেষ্টা করো।",
       "auth/popup-blocked": "ব্রাউজার পপআপ আটকে দিয়েছে — পপআপ Allow করে আবার চেষ্টা করো, অথবা ইমেইল দিয়ে লগইন করো।",
-      "auth/network-request-failed": "ইন্টারনেট সংযোগে সমস্যা — আবার চেষ্টা করো।"
+      "auth/account-exists-with-different-credential": "এই ইমেইলে আগেই অন্য উপায়ে অ্যাকাউন্ট খোলা আছে — ইমেইল আর পাসওয়ার্ড দিয়ে লগইন করো।",
+      "auth/network-request-failed": "ইন্টারনেট সংযোগে সমস্যা হচ্ছে — সংযোগটা চেক করে আবার চেষ্টা করো।",
+      "auth/operation-not-allowed": "এই লগইনের উপায়টা এখন চালু নেই — অ্যাডমিনকে জানাও।",
+      "auth/configuration-not-found": "লগইন সিস্টেম এখনো তৈরি নয় — অ্যাডমিনকে জানাও।",
+      "auth/unauthorized-domain": "এই ঠিকানা থেকে লগইন করা যাচ্ছে না — অ্যাডমিনকে জানাও।"
     };
-    return map[code] || ("কিছু একটা সমস্যা হয়েছে (" + (code || "unknown") + ") — আবার চেষ্টা করো।");
+    return map[code] || "কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করো।";
   }
   $("authSubmit").addEventListener("click", function(){
     if (fbState !== "ready"){ fbDown(); return; }
@@ -3536,15 +3745,31 @@ window.WasimPatchCore = (function(){
 
   /* ---------------- Watch ads to earn (Adsterra Smartlink) ----------------
      Clicking opens the Smartlink in a new tab and starts a countdown.
-     The reward lands only when the timer has finished AND the user is
-     back on this tab; it is written in a Firestore transaction that
-     re-checks the daily cap and cooldown on the fresh user doc, so
-     racing tabs cannot double-claim. Coins are credits: the same
-     balance patches spend from. Amounts/timing come from the admin
-     settings (settings/main), with defaults when fields are absent. */
+     A view counts only when the timer has finished AND the user is
+     back on this tab. Views build up one at a time toward the reward
+     (default: 2 ads = 1 coin): each completed view adds 1 to the
+     saved progress (users/{uid}.adWatchProgress, which survives
+     reloads and carries over to the next day), and when the progress
+     reaches the required number of views the coins land and the
+     progress resets to 0. It is written in a Firestore transaction
+     that re-checks the daily cap (completed views per day) and the
+     cooldown between views on the fresh user doc, so racing tabs
+     cannot double-claim. Coins are credits: the same balance patches
+     spend from. Amounts/timing come from the admin settings
+     (settings/main), with defaults when fields are absent. */
   var WATCH_AD_URL = "https://demper.org/4/a2d4eef37bca9d8e562dc2213f21e8d1";
   var adWatch = { running:false, awarding:false, uid:"", coins:0,
+                  viewsPerReward:2, progressBefore:0,
                   endsAt:0, totalMs:0, timerId:null, cooldownTimerId:null };
+  /* Bengali digits for the watch-ads progress/reward text. */
+  function bnNum(n){
+    return String(n).replace(/[0-9]/g, function(d){ return "০১২৩৪৫৬৭৮৯".charAt(+d); });
+  }
+  /* "আরেকটি অ্যাড দেখলেই ১ কয়েন" / "আরও ২টি অ্যাড দেখলেই ১ কয়েন" */
+  function watchRemainingText(remainingViews, coins){
+    if (remainingViews <= 1) return "আরেকটি অ্যাড দেখলেই " + bnNum(coins) + " কয়েন";
+    return "আরও " + bnNum(remainingViews) + "টি অ্যাড দেখলেই " + bnNum(coins) + " কয়েন";
+  }
   function clampInt(v, def, min, max){
     var n = parseInt(v, 10);
     if (isNaN(n)) n = def;
@@ -3553,6 +3778,7 @@ window.WasimPatchCore = (function(){
   function watchCfg(){
     return {
       enabled: settings.watchAdsEnabled !== false,
+      viewsPerReward: clampInt(settings.watchAdsViewsPerReward, 2, 1, 100),
       coins: clampInt(settings.watchAdsCoins, 1, 1, 100000),
       timerSec: clampInt(settings.watchAdsTimerSec, 15, 1, 600),
       cooldownSec: clampInt(settings.watchAdsCooldownSec, 60, 0, 86400),
@@ -3566,14 +3792,19 @@ window.WasimPatchCore = (function(){
     var cooldownLeft = lastAt
       ? Math.max(0, Math.ceil((lastAt + cfg.cooldownSec * 1000 - Date.now()) / 1000))
       : 0;
+    /* Progress is NOT tied to the date: 1 of 2 watched today still
+       counts tomorrow. Only the daily view count resets. */
+    var progress = Math.max(0, parseInt(p.adWatchProgress, 10) || 0);
     return { count: count, remaining: Math.max(0, cfg.dailyCap - count),
-             cooldownLeft: cooldownLeft };
+             cooldownLeft: cooldownLeft, progress: progress,
+             remainingViews: Math.max(1, cfg.viewsPerReward - progress) };
   }
   function showWatchMsg(msg, kind){
     var m = $("watchMsg");
     if (!m) return;
     m.textContent = msg;
     m.className = "auth-msg show " + (kind || "err");
+    if ((kind || "err") === "err") showFriendlyError(msg, "অ্যাড দেখে ইনকাম");
   }
   function clearWatchCooldownTimer(){
     if (adWatch.cooldownTimerId){
@@ -3585,18 +3816,48 @@ window.WasimPatchCore = (function(){
     var card = $("watchCard"), btn = $("watchAdBtn"), acctBtn = $("watchBtn");
     if (!card || !btn) return;
     var cfg = watchCfg();
+    var st = watchStats(cfg);
     if (acctBtn){
       acctBtn.hidden = !cfg.enabled;
-      acctBtn.textContent = "📺 অ্যাড দেখে ইনকাম (+" + cfg.coins + " কয়েন)";
+      acctBtn.textContent = "📺 অ্যাড দেখে ইনকাম (" +
+        (st.progress > 0
+          ? "অগ্রগতি " + bnNum(st.progress) + "/" + bnNum(cfg.viewsPerReward)
+          : bnNum(cfg.viewsPerReward) + "টি অ্যাডে " + bnNum(cfg.coins) + " কয়েন") + ")";
     }
     card.hidden = !currentUser || !cfg.enabled;
     if (card.hidden){ clearWatchCooldownTimer(); return; }
-    var st = watchStats(cfg);
-    $("watchCoinsAmt").textContent = String(cfg.coins);
-    $("watchTimerAmt").textContent = String(cfg.timerSec);
+    $("watchViewsAmt").textContent = bnNum(cfg.viewsPerReward);
+    $("watchCoinsAmt").textContent = bnNum(cfg.coins);
+    $("watchTimerAmt").textContent = bnNum(cfg.timerSec);
+    /* Progress toward the next coin, e.g. "অগ্রগতি: ১/২ — আরেকটি
+       অ্যাড দেখলেই ১ কয়েন", with one pip per required view. */
+    var progText = $("watchProgressText");
+    if (progText){
+      progText.textContent = "অগ্রগতি: " + bnNum(st.progress) + "/" +
+        bnNum(cfg.viewsPerReward) + " — " +
+        (st.progress > 0
+          ? watchRemainingText(st.remainingViews, cfg.coins)
+          : bnNum(cfg.viewsPerReward) + "টি অ্যাড দেখলেই " + bnNum(cfg.coins) + " কয়েন");
+    }
+    var pips = $("watchPips");
+    if (pips){
+      var pipHtml = "";
+      if (cfg.viewsPerReward <= 10){
+        for (var i = 0; i < cfg.viewsPerReward; i++){
+          pipHtml += '<i class="' + (i < st.progress ? "done" : "") + '"></i>';
+        }
+      }
+      pips.innerHTML = pipHtml;
+    }
+    var earnFill = $("watchEarnFill");
+    if (earnFill){
+      earnFill.style.width =
+        Math.max(0, Math.min(100, (st.progress / cfg.viewsPerReward) * 100)) + "%";
+    }
     $("watchNote").textContent =
-      "আজ বাকি আছে " + st.remaining + " বার (দিনে সর্বোচ্চ " + cfg.dailyCap + " বার)" +
-      (cfg.cooldownSec > 0 ? " · দুই অ্যাডের মাঝে " + cfg.cooldownSec + " সেকেন্ড বিরতি" : "") +
+      "আজ আর " + bnNum(st.remaining) + " বার অ্যাড দেখতে পারো (দিনে সর্বোচ্চ " +
+      bnNum(cfg.dailyCap) + " বার অ্যাড দেখা যায়)" +
+      (cfg.cooldownSec > 0 ? " · দুই অ্যাডের মাঝে " + bnNum(cfg.cooldownSec) + " সেকেন্ড বিরতি" : "") +
       " · কয়েন সরাসরি ক্রেডিট ব্যালেন্সে যোগ হয়।";
     if (adWatch.running || adWatch.awarding) return; /* timer owns the button */
     if (st.remaining <= 0){
@@ -3605,14 +3866,16 @@ window.WasimPatchCore = (function(){
       btn.textContent = "আজকের সীমা শেষ হয়ে গেছে — কাল আবার এসো";
     } else if (st.cooldownLeft > 0){
       btn.disabled = true;
-      btn.textContent = "⏳ পরের অ্যাড দেখতে পারবে " + st.cooldownLeft + " সেকেন্ড পর";
+      btn.textContent = "⏳ পরের অ্যাড দেখতে পারবে " + bnNum(st.cooldownLeft) + " সেকেন্ড পর";
       if (!adWatch.cooldownTimerId){
         adWatch.cooldownTimerId = setInterval(renderWatchAds, 500);
       }
     } else {
       clearWatchCooldownTimer();
       btn.disabled = false;
-      btn.textContent = "📺 অ্যাড দেখো (+" + cfg.coins + " কয়েন)";
+      btn.textContent = st.progress > 0
+        ? "📺 আরেকটি অ্যাড দেখো (অগ্রগতি " + bnNum(st.progress) + "/" + bnNum(cfg.viewsPerReward) + ")"
+        : "📺 অ্যাড দেখো (" + bnNum(cfg.viewsPerReward) + "টি দেখলেই " + bnNum(cfg.coins) + " কয়েন)";
     }
   }
   function stopWatchTimer(){
@@ -3636,16 +3899,26 @@ window.WasimPatchCore = (function(){
       var pct = Math.max(0, Math.min(100, (1 - leftMs / adWatch.totalMs) * 100));
       fill.style.width = pct + "%";
     }
+    /* What this view earns: the coin only lands when it completes
+       the set; otherwise it just moves the progress one step. */
+    var afterProgress = adWatch.progressBefore + 1;
+    var completesSet = afterProgress >= adWatch.viewsPerReward;
+    var earnText = completesSet
+      ? "+" + bnNum(adWatch.coins) + " কয়েন যোগ হবে"
+      : "অগ্রগতি " + bnNum(afterProgress) + "/" + bnNum(adWatch.viewsPerReward) + " হবে — " +
+        watchRemainingText(adWatch.viewsPerReward - afterProgress, adWatch.coins);
     if (leftMs > 0){
       var leftSec = Math.ceil(leftMs / 1000);
       btn.disabled = true;
-      btn.textContent = "⏳ অ্যাডের ট্যাবে থাকো… " + leftSec + " সেকেন্ড বাকি";
-      showWatchMsg("⏳ অ্যাড চলছে — " + leftSec + " সেকেন্ড পর এই ট্যাবে ফিরে এসো, তাহলেই +" +
-                   adWatch.coins + " কয়েন যোগ হবে।", "ok");
+      btn.textContent = "⏳ অ্যাডের ট্যাবে থাকো… " + bnNum(leftSec) + " সেকেন্ড বাকি";
+      showWatchMsg("⏳ অ্যাড চলছে — " + bnNum(leftSec) + " সেকেন্ড পর এই ট্যাবে ফিরে এসো, তাহলেই " +
+                   earnText + "।", "ok");
     } else if (document.visibilityState !== "visible"){
       btn.disabled = true;
-      btn.textContent = "✅ সময় শেষ — এই ট্যাবে ফিরলেই কয়েন পাবে";
-      showWatchMsg("✅ সময় শেষ! এই ট্যাবে ফিরে এলেই +" + adWatch.coins + " কয়েন যোগ হয়ে যাবে।", "ok");
+      btn.textContent = completesSet
+        ? "✅ সময় শেষ — এই ট্যাবে ফিরলেই কয়েন পাবে"
+        : "✅ সময় শেষ — এই ট্যাবে ফিরলেই অগ্রগতি বাড়বে";
+      showWatchMsg("✅ সময় শেষ! এই ট্যাবে ফিরে এলেই " + earnText + "।", "ok");
     } else {
       awardWatchReward();
     }
@@ -3672,13 +3945,13 @@ window.WasimPatchCore = (function(){
     if (adWatch.running || adWatch.awarding) return;
     var st = watchStats(cfg);
     if (st.remaining <= 0){
-      showWatchMsg("😔 আজকের সীমা শেষ — দিনে সর্বোচ্চ " + cfg.dailyCap +
-                   " বার অ্যাড দেখে কয়েন পাওয়া যায়। কাল আবার এসো।", "err");
+      showWatchMsg("😔 আজকের সীমা শেষ — দিনে সর্বোচ্চ " + bnNum(cfg.dailyCap) +
+                   " বার অ্যাড দেখা যায়। তোমার অগ্রগতি সেভ আছে, কাল আবার এসো।", "err");
       renderWatchAds();
       return;
     }
     if (st.cooldownLeft > 0){
-      showWatchMsg("⏳ আরেকটু অপেক্ষা করো — পরের অ্যাড " + st.cooldownLeft + " সেকেন্ড পর দেখতে পারবে।", "err");
+      showWatchMsg("⏳ আরেকটু অপেক্ষা করো — পরের অ্যাড " + bnNum(st.cooldownLeft) + " সেকেন্ড পর দেখতে পারবে।", "err");
       renderWatchAds();
       return;
     }
@@ -3696,6 +3969,8 @@ window.WasimPatchCore = (function(){
     adWatch.awarding = false;
     adWatch.uid = currentUser.uid;
     adWatch.coins = cfg.coins;
+    adWatch.viewsPerReward = cfg.viewsPerReward;
+    adWatch.progressBefore = st.progress;
     adWatch.totalMs = cfg.timerSec * 1000;
     adWatch.endsAt = Date.now() + adWatch.totalMs;
     var wrap = $("watchProgress"), fill = $("watchProgressFill");
@@ -3712,7 +3987,8 @@ window.WasimPatchCore = (function(){
     stopWatchTimer();
     var btn = $("watchAdBtn"), fill = $("watchProgressFill");
     btn.disabled = true;
-    btn.textContent = "কয়েন যোগ হচ্ছে…";
+    btn.textContent = (adWatch.progressBefore + 1 >= adWatch.viewsPerReward)
+      ? "কয়েন যোগ হচ্ছে…" : "অগ্রগতি সেভ হচ্ছে…";
     if (fill) fill.style.width = "100%";
     var uid = adWatch.uid, coins = adWatch.coins, cfg = watchCfg();
     var ref = db.collection("users").doc(uid);
@@ -3725,32 +4001,56 @@ window.WasimPatchCore = (function(){
         if (count >= cfg.dailyCap) throw "cap";
         var lastAt = (typeof d.adWatchLastAt === "number") ? d.adWatchLastAt : 0;
         if (lastAt && Date.now() - lastAt < cfg.cooldownSec * 1000) throw "cooldown";
-        tx.update(ref, {
-          credits: FV.increment(coins),
+        /* One completed view = progress +1. Reaching the required
+           number of views pays the coins and resets progress to 0
+           (any leftover views past a full set — only possible if
+           the admin lowered the requirement mid-progress — carry
+           into the next set instead of being lost). */
+        var progress = Math.max(0, parseInt(d.adWatchProgress, 10) || 0) + 1;
+        var setsDone = Math.floor(progress / cfg.viewsPerReward);
+        var newProgress = progress - setsDone * cfg.viewsPerReward;
+        var awarded = setsDone * coins;
+        var update = {
           adWatchDate: today,
           adWatchCount: count + 1,
-          adWatchLastAt: Date.now()
-        });
-        return count + 1;
+          adWatchLastAt: Date.now(),
+          adWatchProgress: newProgress
+        };
+        if (awarded > 0) update.credits = FV.increment(awarded);
+        tx.update(ref, update);
+        return { count: count + 1, progress: newProgress, awarded: awarded };
       });
-    }).then(function(count){
+    }).then(function(res){
       adWatch.running = false;
       adWatch.awarding = false;
       $("watchProgress").hidden = true;
-      showWatchMsg("🎉 +" + coins + " কয়েন যোগ হয়েছে! আজ আর " +
-                   Math.max(0, cfg.dailyCap - count) + " বার অ্যাড দেখে কয়েন পেতে পারো।", "ok");
+      var leftToday = Math.max(0, cfg.dailyCap - res.count);
+      if (res.awarded > 0){
+        showWatchMsg("🎉 +" + bnNum(res.awarded) + " কয়েন যোগ হয়েছে! অগ্রগতি: " +
+                     bnNum(res.progress) + "/" + bnNum(cfg.viewsPerReward) +
+                     " — আবার " + bnNum(cfg.viewsPerReward) + "টি অ্যাড দেখলেই পরের " +
+                     bnNum(cfg.coins) + " কয়েন। আজ আর " + bnNum(leftToday) +
+                     " বার অ্যাড দেখতে পারো।", "ok");
+      } else {
+        var remainingViews = Math.max(1, cfg.viewsPerReward - res.progress);
+        showWatchMsg("✅ একটি অ্যাড দেখা হয়েছে, আরেকটি দেখুন — অগ্রগতি: " +
+                     bnNum(res.progress) + "/" + bnNum(cfg.viewsPerReward) + "। " +
+                     watchRemainingText(remainingViews, cfg.coins) +
+                     " পাবে। আজ আর " + bnNum(leftToday) + " বার অ্যাড দেখতে পারো।", "ok");
+      }
       renderWatchAds();
     }).catch(function(err){
       adWatch.running = false;
       adWatch.awarding = false;
       $("watchProgress").hidden = true;
       if (err === "cap"){
-        showWatchMsg("😔 আজকের সীমা শেষ — দিনে সর্বোচ্চ " + cfg.dailyCap +
-                     " বার অ্যাড দেখে কয়েন পাওয়া যায়। কাল আবার এসো।", "err");
+        showWatchMsg("😔 আজকের সীমা শেষ — দিনে সর্বোচ্চ " + bnNum(cfg.dailyCap) +
+                     " বার অ্যাড দেখা যায়। তোমার অগ্রগতি সেভ আছে, কাল আবার এসো।", "err");
       } else if (err === "cooldown"){
         showWatchMsg("⏳ দুই অ্যাডের মাঝের বিরতি এখনো শেষ হয়নি — একটু পর আবার চেষ্টা করো।", "err");
       } else {
-        showWatchMsg("কয়েন যোগ করা যায়নি — ইন্টারনেট চেক করে আবার চেষ্টা করো।", "err");
+        if (window.console && console.error) console.error(err);
+        showWatchMsg(friendlyErrorBn(err, "অগ্রগতি সেভ করা যায়নি — আবার চেষ্টা করো।"), "err");
       }
       renderWatchAds();
     });
@@ -3803,9 +4103,9 @@ window.WasimPatchCore = (function(){
     }
     if (leftMs > 0){
       var leftSec = Math.ceil(leftMs / 1000);
-      $("downloadAdCount").textContent = String(leftSec);
+      $("downloadAdCount").textContent = bnNum(leftSec);
       $("downloadAdCountLabel").textContent = "সেকেন্ড বাকি";
-      $("downloadAdBtn").textContent = "⏳ অপেক্ষা করো… " + leftSec + " সেকেন্ড";
+      $("downloadAdBtn").textContent = "⏳ অপেক্ষা করো… " + bnNum(leftSec) + " সেকেন্ড";
       return;
     }
     /* Countdown done — hand over the real download. The href and
@@ -3814,9 +4114,11 @@ window.WasimPatchCore = (function(){
     dlAd.ready = true;
     stopDownloadAdTimer();
     if (fill) fill.style.width = "100%";
+    $("downloadAdModal").classList.add("ready");
+    $("downloadAdTitle").textContent = "✅ ডাউনলোড তৈরি!";
     $("downloadAdCount").textContent = "✓";
     $("downloadAdCountLabel").textContent = "হয়ে গেছে!";
-    $("downloadAdText").textContent = "✅ কাউন্টডাউন শেষ — এবার নিচের বাটনে চাপ দিলেই তোমার প্যাচ করা ভিডিও ডাউনলোড হয়ে যাবে।";
+    $("downloadAdText").textContent = "কাউন্টডাউন শেষ — এবার নিচের সবুজ বাটনে চাপ দিলেই তোমার প্যাচ করা ভিডিও ডাউনলোড হয়ে যাবে।";
     var btn = $("downloadAdBtn");
     btn.classList.remove("waiting");
     btn.removeAttribute("aria-disabled");
@@ -3827,7 +4129,7 @@ window.WasimPatchCore = (function(){
     stopDownloadAdTimer();
     dlAd.open = false;
     dlAd.ready = false;
-    $("downloadAdModal").classList.remove("show");
+    $("downloadAdModal").classList.remove("show", "ready");
   }
   function openDownloadAd(){
     var cfg = downloadAdCfg();
@@ -3843,9 +4145,11 @@ window.WasimPatchCore = (function(){
     var win = null;
     try { win = window.open(WATCH_AD_URL, "_blank"); } catch(e) { win = null; }
     if (win){ try { win.opener = null; } catch(e) {} }
+    $("downloadAdModal").classList.remove("ready");
+    $("downloadAdTitle").textContent = "⬇️ ডাউনলোড প্রস্তুত হচ্ছে…";
     $("downloadAdText").textContent = win
-      ? "অ্যাডটি নতুন ট্যাবে খুলেছে — একটু দেখে এই ট্যাবে ফিরে এসো। কাউন্টডাউন শেষ হলেই ডাউনলোড বাটন চালু হয়ে যাবে। তোমার প্যাচ করা ভিডিও তৈরি আছে, হারাবে না।"
-      : "অ্যাডের ট্যাব খোলা যায়নি (ব্রাউজারে পপআপ বন্ধ থাকতে পারে) — তবু কাউন্টডাউন শেষ হলেই ডাউনলোড বাটন চালু হয়ে যাবে। তোমার প্যাচ করা ভিডিও তৈরি আছে, হারাবে না।";
+      ? "অ্যাডটি নতুন ট্যাবে খুলেছে। অ্যাড দেখা শেষ হলে এই পেজে ফিরে এসো — কাউন্টডাউন শেষ হলেই ডাউনলোড বাটন আসবে। ফিরে যেতে চাইলে উপরের ✕ চিহ্নে চাপ দাও, আগের অপশনে ফিরে যাবে। তোমার প্যাচ করা ভিডিও তৈরি আছে, হারাবে না।"
+      : "অ্যাডের ট্যাব খোলা যায়নি — তবু কাউন্টডাউন শেষ হলেই ডাউনলোড বাটন আসবে। ফিরে যেতে চাইলে উপরের ✕ চিহ্নে চাপ দাও, আগের অপশনে ফিরে যাবে। তোমার প্যাচ করা ভিডিও তৈরি আছে, হারাবে না।";
     dlAd.open = true;
     dlAd.ready = false;
     dlAd.totalMs = cfg.timerSec * 1000;
@@ -3856,7 +4160,7 @@ window.WasimPatchCore = (function(){
     var fill = $("downloadAdFill");
     if (fill) fill.style.width = "0%";
     $("downloadAdModal").classList.add("show");
-    $("downloadAdCancel").focus();
+    $("downloadAdX").focus();
     stopDownloadAdTimer();
     dlAd.timerId = setInterval(tickDownloadAd, 250);
     tickDownloadAd();
@@ -3881,6 +4185,13 @@ window.WasimPatchCore = (function(){
     closeDownloadAd();
     $("dlBtn").focus();
   });
+  /* ✕ returns to the result/download screen; the patched file and
+     its download button stay exactly as they were, so Download can
+     simply be tapped again. */
+  $("downloadAdX").addEventListener("click", function(){
+    closeDownloadAd();
+    $("dlBtn").focus();
+  });
   $("downloadAdModal").addEventListener("click", function(e){
     if (e.target === this){
       closeDownloadAd();
@@ -3888,7 +4199,8 @@ window.WasimPatchCore = (function(){
     }
   });
   document.addEventListener("keydown", function(e){
-    if (dlAd.open && (e.key === "Escape" || e.key === "Esc")){
+    if (dlAd.open && !$("errorModal").classList.contains("show") &&
+        (e.key === "Escape" || e.key === "Esc")){
       closeDownloadAd();
       $("dlBtn").focus();
     }
@@ -3912,9 +4224,12 @@ window.WasimPatchCore = (function(){
       lastBonusDate: todayStr()
     }).then(function(){
       /* snapshot re-render updates the button state */
-    }).catch(function(){
+    }).catch(function(err){
       btn.disabled = false;
       renderAccount();
+      showFriendlyError(
+        friendlyErrorBn(err, "Daily Bonus যোগ করা যায়নি — আবার চেষ্টা করো।"),
+        "বোনাস পাওয়া যায়নি", err);
     });
   });
   $("tasksBtn").addEventListener("click", function(){
@@ -3977,7 +4292,11 @@ window.WasimPatchCore = (function(){
       if (fbState !== "ready" || !currentUser) return;
       var upd = { patchesDone: FV.increment(1) };
       if (!premiumActive(profile)) upd.credits = FV.increment(-1);
-      db.collection("users").doc(currentUser.uid).update(upd).catch(function(){});
+      db.collection("users").doc(currentUser.uid).update(upd).catch(function(err){
+        showFriendlyError(
+          friendlyErrorBn(err, "ভিডিও তৈরি হয়েছে, কিন্তু ক্রেডিটের হিসাব আপডেট করা যায়নি — পেজটা রিলোড দিয়ে ব্যালেন্স দেখে নাও।"),
+          "ক্রেডিটের হিসাব আপডেট হয়নি", err);
+      });
     }
   };
 
@@ -4006,6 +4325,7 @@ window.WasimPatchCore = (function(){
     if (!m) return;
     m.textContent = msg;
     m.className = "admin-msg show " + (kind || "err");
+    if ((kind || "err") === "err") showFriendlyError(msg, "অ্যাডমিন প্যানেল");
   }
   function adminAuthChanged(user){
     if (!isAdminMode()) return;
@@ -4024,7 +4344,7 @@ window.WasimPatchCore = (function(){
     }
   }
   $("adminLoginBtn").addEventListener("click", function(){
-    if (fbState !== "ready"){ adminMsg("adminLoginMsg", "Firebase সংযোগ নেই — ইন্টারনেট চেক করে রিলোড দাও।", "err"); return; }
+    if (fbState !== "ready"){ adminMsg("adminLoginMsg", "সার্ভারের সাথে সংযোগ নেই — ইন্টারনেট চেক করে পেজটা রিলোড দাও।", "err"); return; }
     var email = $("adminEmail").value.trim();
     var pass = $("adminPass").value;
     if (email !== ADMIN_EMAIL){
@@ -4037,7 +4357,7 @@ window.WasimPatchCore = (function(){
     });
   });
   $("adminGoogleBtn").addEventListener("click", function(){
-    if (fbState !== "ready"){ adminMsg("adminLoginMsg", "Firebase সংযোগ নেই — ইন্টারনেট চেক করে রিলোড দাও।", "err"); return; }
+    if (fbState !== "ready"){ adminMsg("adminLoginMsg", "সার্ভারের সাথে সংযোগ নেই — ইন্টারনেট চেক করে পেজটা রিলোড দাও।", "err"); return; }
     var provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
     auth.signInWithPopup(provider).catch(function(err){
@@ -4055,15 +4375,19 @@ window.WasimPatchCore = (function(){
       renderAdminStats();
       renderAdminUsers($("userSearch").value || "");
       if (openUserUid) renderUserDetail();
-    }).catch(function(){
-      adminMsg("adminMsg", "ইউজার তালিকা পড়া যায়নি — Firestore চালু আছে কিনা ও সিকিউরিটি রুলস চেক করো।", "err");
+    }).catch(function(err){
+      if (window.console && console.error) console.error(err);
+      adminMsg("adminMsg", friendlyErrorBn(err, "ইউজার তালিকা পড়া যায়নি — আবার চেষ্টা করো।"), "err");
     });
     db.collection("tasks").get().then(function(snap){
       adminTasks = [];
       snap.forEach(function(d){ adminTasks.push(Object.assign({ id: d.id }, d.data() || {})); });
       renderAdminTasks();
       if (openUserUid) renderUserDetail();
-    }).catch(function(){});
+    }).catch(function(err){
+      if (window.console && console.error) console.error(err);
+      adminMsg("adminMsg", friendlyErrorBn(err, "টাস্কের তালিকা পড়া যায়নি — আবার চেষ্টা করো।"), "err");
+    });
     db.collection("redeemCodes").get().then(function(snap){
       adminCodes = [];
       snap.forEach(function(d){ adminCodes.push(Object.assign({ code: d.id }, d.data() || {})); });
@@ -4073,7 +4397,10 @@ window.WasimPatchCore = (function(){
         return sb - sa;
       });
       renderAdminCodes();
-    }).catch(function(){});
+    }).catch(function(err){
+      if (window.console && console.error) console.error(err);
+      adminMsg("adminMsg", friendlyErrorBn(err, "রিডিম কোডের তালিকা পড়া যায়নি — আবার চেষ্টা করো।"), "err");
+    });
     fillSettingsForm();
   }
   function renderAdminStats(){
@@ -4277,6 +4604,7 @@ window.WasimPatchCore = (function(){
     $("setAnnounceDelay").value = (settings.announceDelaySec != null ? settings.announceDelaySec : 3);
     $("setAnnounceDur").value = (settings.announceDurationSec != null ? settings.announceDurationSec : 0);
     $("setAnnounceOn").checked = !!settings.announceEnabled;
+    $("setWatchViews").value = (settings.watchAdsViewsPerReward != null ? settings.watchAdsViewsPerReward : 2);
     $("setWatchCoins").value = (settings.watchAdsCoins != null ? settings.watchAdsCoins : 1);
     $("setWatchTimer").value = (settings.watchAdsTimerSec != null ? settings.watchAdsTimerSec : 15);
     $("setWatchCooldown").value = (settings.watchAdsCooldownSec != null ? settings.watchAdsCooldownSec : 60);
@@ -4334,6 +4662,7 @@ window.WasimPatchCore = (function(){
       announceDelaySec: Math.max(0, parseInt($("setAnnounceDelay").value, 10) || 0),
       announceDurationSec: Math.max(0, parseInt($("setAnnounceDur").value, 10) || 0),
       watchAdsEnabled: $("setWatchOn").checked,
+      watchAdsViewsPerReward: Math.max(1, parseInt($("setWatchViews").value, 10) || 2),
       watchAdsCoins: Math.max(1, parseInt($("setWatchCoins").value, 10) || 1),
       watchAdsTimerSec: Math.max(1, parseInt($("setWatchTimer").value, 10) || 15),
       watchAdsCooldownSec: isNaN(parseInt($("setWatchCooldown").value, 10)) ? 60 : Math.max(0, parseInt($("setWatchCooldown").value, 10)),
@@ -4354,11 +4683,13 @@ window.WasimPatchCore = (function(){
       applySettings();
       btn.disabled = false;
       btn.textContent = oldLabel;
-      adminMsg("settingsMsg", "✅ সেটিংস সেভ হয়েছে — Firestore-এ সংরক্ষিত থাকলো। পেজ রিলোড করলেও মানগুলো থেকে যাবে, আর সাইটে এখনই কার্যকর।", "ok");
+      adminMsg("settingsMsg", "✅ সেটিংস সেভ হয়েছে — পেজ রিলোড করলেও মানগুলো থেকে যাবে, আর সাইটে এখনই কার্যকর।", "ok");
     }).catch(function(err){
       btn.disabled = false;
       btn.textContent = oldLabel;
-      adminMsg("settingsMsg", "❌ সেভ হয়নি (" + ((err && (err.code || err.message)) || "অজানা সমস্যা") + ") — মানগুলো সংরক্ষিত হয়নি। ইন্টারনেট চেক করে আবার চেষ্টা করো; বারবার হলে Firestore রুলসে অ্যাডমিনের লেখার অনুমতি চেক করো।", "err");
+      if (window.console && console.error) console.error(err);
+      adminMsg("settingsMsg", "❌ সেভ হয়নি — মানগুলো সংরক্ষিত হয়নি। " +
+        friendlyErrorBn(err, "আবার চেষ্টা করো।"), "err");
     });
   });
 
@@ -4495,8 +4826,9 @@ window.WasimPatchCore = (function(){
         adminMsg("codeMsg", "কোড তৈরি হয়েছে ✓ — " + code + " (+" + credits + " ক্রেডিট, " + (maxUses === 0 ? "আনলিমিটেড" : maxUses + " জন") + ")", "ok");
         loadAdminData();
       });
-    }).catch(function(){
-      adminMsg("codeMsg", "কোড তৈরি করা যায়নি — Firestore রুলসে redeemCodes কালেকশনে অ্যাডমিনের লেখার অনুমতি আছে কিনা চেক করো।", "err");
+    }).catch(function(err){
+      if (window.console && console.error) console.error(err);
+      adminMsg("codeMsg", friendlyErrorBn(err, "কোড তৈরি করা যায়নি — আবার চেষ্টা করো।"), "err");
     });
   });
 
@@ -4603,9 +4935,10 @@ window.WasimPatchCore = (function(){
     var m = Math.floor(s/60), sec = Math.round(s%60);
     return m + ":" + (sec<10?"0":"") + sec;
   }
-  function showError(msg){
+  function showError(msg, title){
     errorBox.textContent = msg;
     errorBox.classList.add("show");
+    if (window.WasimErrorPopup) window.WasimErrorPopup(msg, title || "দুঃখিত, একটা সমস্যা হয়েছে");
   }
   function clearError(){ errorBox.classList.remove("show"); errorBox.textContent=""; }
 
@@ -4635,13 +4968,11 @@ window.WasimPatchCore = (function(){
     if (line) pushLog("ফাইল যাচাই — " + line);
   }
   function showEngineWarn(reason, info){
-    var why = REWRAP_REASONS_BN[reason] || "এই ফাইলটা দ্রুত পদ্ধতিতে প্যাচ করা যাবে না";
-    var det = detectedLine(info);
-    engineWarn.textContent = "⏳ " + (det ? "তোমার ফাইল — " + det + "। " : "") + why +
-      " — তাই এই ফাইলের প্যাচে প্রসেসিং ইঞ্জিন (~31 MB) লাগবে। " +
-      "ডাউনলোড ব্যাকগ্রাউন্ডে শুরু হয়ে গেছে: ধীর নেটে (যেমন ~100 KB/s) ৫ মিনিটের বেশি লাগতে পারে। " +
-      "একবার নামলে ইঞ্জিনটা ব্রাউজারে সেভ থাকবে, পরের বার আর নামাতে হবে না। " +
-      "উপরের ইঞ্জিন-স্ট্যাটাসে ডাউনলোডের অগ্রগতি দেখা যাবে — ডাউনলোড শেষ হলে Patch বাটন চাপলেই বাকি কাজ হবে।";
+    engineWarn.textContent =
+      "⏳ এই ভিডিওর প্যাচের জন্য প্রসেসিং ইঞ্জিন (~৩১ MB) লাগবে। " +
+      "ডাউনলোড শুরু হয়ে গেছে — নিচের বড় বারে অগ্রগতি দেখো। " +
+      "ধীর নেটে কয়েক মিনিট লাগতে পারে; একবার নামলে পরের বার আর নামাতে হবে না। " +
+      "ডাউনলোড শেষ হলে Patch বাটন চাপো।";
     engineWarn.classList.add("show");
   }
   function hideEngineWarn(){ engineWarn.classList.remove("show"); engineWarn.textContent = ""; }
@@ -4654,7 +4985,7 @@ window.WasimPatchCore = (function(){
     if (!f) return;
     var okType = /mp4|mov|quicktime/i.test(f.type) || /\.(mp4|mov)$/i.test(f.name);
     if (!okType){
-      showError("এই ফাইলটা MP4 বা MOV মনে হচ্ছে না। TikTok-এর জন্য MP4/MOV এক্সপোর্ট করে আবার চেষ্টা করো।");
+      showError("এই ফাইলটা MP4 বা MOV মনে হচ্ছে না। TikTok-এর জন্য MP4/MOV এক্সপোর্ট করে আবার চেষ্টা করো।", "ভুল ফাইল বেছে নিয়েছো");
       return;
     }
     file = f;
@@ -4690,9 +5021,26 @@ window.WasimPatchCore = (function(){
        so no output (and no download) was ever produced. */
     prebuilt = null; prebuiltTail = ""; fileBuf = null;
     hideEngineWarn();
+    /* Show the reading state prominently right away — file name,
+       size and an animated bar — so selecting a video never looks
+       like nothing happened. */
+    if (!busy){
+      progressWrap.classList.add("show", "selecting");
+      progressWrap.classList.remove("done");
+      showProgressFile();
+      setProgress(null, "ফাইল নেওয়া হচ্ছে…", "ফাইলটা পড়ে দেখা হচ্ছে — একটু অপেক্ষা করো।");
+      progressWrap.scrollIntoView({ behavior:"smooth", block:"nearest" });
+    }
     if (!reencodeChk.checked){
       var myFile = f;
-      window.WasimPatchCore.planPatch(f, parseFloat(tailSel.value), null).then(function(res){
+      window.WasimPatchCore.planPatch(f, parseFloat(tailSel.value), function(frac, phase){
+        if (file !== myFile || busy) return;
+        var label = phase === "build" ? "প্যাচের জন্য সাজানো হচ্ছে…"
+                  : phase === "fragments" ? "ভিডিও পড়া হচ্ছে…"
+                  : "ফাইল পড়া হচ্ছে…";
+        setProgress(0.1 + Math.max(0, Math.min(1, frac || 0)) * 0.85, label,
+                    "ফাইলটা পড়ে দেখা হচ্ছে — একটু অপেক্ষা করো।");
+      }).then(function(res){
         if (file !== myFile || busy) return;
         logFileInfo(res && res.info);
         if (res && res.plan){
@@ -4700,13 +5048,23 @@ window.WasimPatchCore = (function(){
           pushLog(res.plan.keptCodec
             ? "আগাম যাচাই ✓ — আসল অডিও (" + res.plan.keptCodec + ") হুবহু রেখে দ্রুত re-wrap পদ্ধতিতেই প্যাচ হবে, ইঞ্জিন লাগবে না"
             : "আগাম যাচাই ✓ — এই ফাইল দ্রুত re-wrap পদ্ধতিতেই প্যাচ হবে, ইঞ্জিন লাগবে না");
+          setProgress(1, "✅ ফাইল তৈরি — এখন Patch বাটন চাপো",
+                      "প্যাচ সাথে সাথে হয়ে যাবে, কিছু ডাউনলোড লাগবে না।");
         } else {
           var reason = (res && res.reason) || "parse";
           pushLog("আগাম যাচাই: দ্রুত re-wrap হবে না (" + reason + ") — ইঞ্জিন ব্যাকগ্রাউন্ডে লোড শুরু হলো");
+          progressWrap.classList.remove("show", "selecting");
           showEngineWarn(reason, res && res.info);
           loadEngine().catch(function(){});
         }
-      }, function(){});
+      }, function(err){
+        if (window.console && console.error) console.error(err);
+        if (file === myFile && !busy)
+          progressWrap.classList.remove("show", "selecting");
+      });
+    } else if (!busy) {
+      setProgress(1, "✅ ফাইল নেওয়া হয়েছে",
+                  "Re-encode চালু আছে — ইঞ্জিন তৈরি হলেই Patch বাটন চাপো।");
     }
   }
 
@@ -4726,19 +5084,46 @@ window.WasimPatchCore = (function(){
     el.className = state;
     if (state === "done") el.querySelector(".st").textContent = "✓";
   }
-  var progressBase = "", patchStartedAt = 0, heartbeatTimer = null;
+  var progressBase = "", progressDetail = "", patchStartedAt = 0, heartbeatTimer = null;
+  function bnDigits(n){
+    return String(n).replace(/[0-9]/g, function(d){ return "০১২৩৪৫৬৭৮৯".charAt(+d); });
+  }
   function renderProgressText(){
     if (!progressBase) return;
+    pText.textContent = progressBase;
     var el = patchStartedAt ? Math.floor((Date.now() - patchStartedAt) / 1000) : 0;
-    pText.textContent = el >= 3
-      ? progressBase + " (" + el + " সেকেন্ড ধরে চলছে…)"
-      : progressBase;
+    var detail = progressDetail;
+    if (el >= 3 && !progressWrap.classList.contains("done"))
+      detail = (detail ? detail + " · " : "") + bnDigits(el) + " সেকেন্ড ধরে চলছে…";
+    $("pDetail").textContent = detail;
   }
-  function setProgress(ratio, text){
-    var pct = Math.max(0, Math.min(100, Math.round(ratio*100)));
-    pFill.style.width = pct + "%";
-    pPct.textContent = pct + "%";
+  /* ratio 0..1 for a real %, or null when this step has no exact
+     progress — then the bar slides (indeterminate) with the step
+     label, so the screen never looks frozen or blank. */
+  function setProgress(ratio, text, detail){
+    var bar = $("pBar");
+    if (ratio == null){
+      bar.classList.add("indeterminate");
+      pPct.textContent = "";
+    } else {
+      bar.classList.remove("indeterminate");
+      var pct = Math.max(0, Math.min(100, Math.round(ratio*100)));
+      pFill.style.width = pct + "%";
+      pPct.textContent = bnDigits(pct) + "%";
+      progressWrap.classList.toggle("done", pct >= 100);
+      $("pSpin").textContent = pct >= 100 ? "✓" : "";
+    }
+    if (detail != null) progressDetail = detail;
     if (text){ progressBase = text; renderProgressText(); }
+  }
+  function showProgressFile(){
+    var el = $("pFile");
+    if (file){
+      el.textContent = "🎬 " + file.name + " · " + fmtSize(file.size);
+      el.hidden = false;
+    } else {
+      el.hidden = true;
+    }
   }
   /* Elapsed-time heartbeat: a slow-but-alive encode updates its text
      every second, so it never looks frozen the way a bare % does. */
@@ -4776,7 +5161,7 @@ window.WasimPatchCore = (function(){
      carries ffmpeg-core.wasm.part1/.part2 instead and fetchWasmBlobURL
      reassembles them — see the WASM section below. */
   var CDNS = [
-    { name: "এই সাইট (same-origin)", core: "assets" }
+    { name: "এই সাইট", core: "assets" }
   ];
   var ffmpeg = null, engineReady = false, engineFailed = false,
       engineStarted = false, engineLoading = null;
@@ -4796,10 +5181,42 @@ window.WasimPatchCore = (function(){
     diagLog.scrollTop = diagLog.scrollHeight;
   }
 
-  function setEngineStatus(state, text){
+  var engineProgScrollTimer = null;
+  function setEngineStatus(state, text, prog){
     esDot.className = "es-dot " + state;
     esText.textContent = text;
     engineRetry.hidden = state !== "bad";
+    var card = $("engineProgress");
+    if (state !== "loading"){
+      card.hidden = true;
+      card.classList.remove("done");
+      if (engineProgScrollTimer){ clearTimeout(engineProgScrollTimer); engineProgScrollTimer = null; }
+      return;
+    }
+    var wasHidden = card.hidden;
+    card.hidden = false;
+    $("engineProgLabel").textContent = (prog && prog.label) || text;
+    var bar = $("engineProgBar");
+    if (prog && prog.ratio != null){
+      bar.classList.remove("indeterminate");
+      var pct = Math.max(0, Math.min(100, Math.round(prog.ratio * 100)));
+      $("engineProgFill").style.width = pct + "%";
+      $("engineProgPct").textContent = bnDigits(pct) + "%";
+    } else {
+      bar.classList.add("indeterminate");
+      $("engineProgPct").textContent = "";
+    }
+    $("engineProgDetail").textContent =
+      (prog && prog.detail) || "একটু অপেক্ষা করো — ডাউনলোড শেষ হলেই প্যাচ করা যাবে।";
+    /* Bring the card into view once it is clear this is a real
+       download (not an instant cache hit) — users missed the old
+       small dot-and-text line entirely. */
+    if (wasHidden && !engineProgScrollTimer){
+      engineProgScrollTimer = setTimeout(function(){
+        engineProgScrollTimer = null;
+        if (!card.hidden) card.scrollIntoView({ behavior:"smooth", block:"nearest" });
+      }, 600);
+    }
   }
   function refreshPatchBtn(){
     if (busy) return;
@@ -4995,7 +5412,8 @@ window.WasimPatchCore = (function(){
     if (engineLoading) return engineLoading;
     engineFailed = false;
     engineStarted = true;
-    setEngineStatus("loading", "প্রসেসিং ইঞ্জিন লোড হচ্ছে…");
+    setEngineStatus("loading", "প্রসেসিং ইঞ্জিন ডাউনলোড হচ্ছে…",
+      { label: "প্রসেসিং ইঞ্জিন ডাউনলোড হচ্ছে…", detail: "ডাউনলোড শুরু হচ্ছে — একটু অপেক্ষা করো।" });
     refreshPatchBtn();
     function attempt(i, lastErr){
       if (i >= CDNS.length)
@@ -5020,29 +5438,38 @@ window.WasimPatchCore = (function(){
           fetchToBlobURL(cdn.core + "/ffmpeg-core.js", "text/javascript"),
           fetchWasmBlobURL(cdn.core,
             function(got, total){
-              /* Live ETA from the measured download rate, so a slow
-                 connection shows "about N more minutes" instead of a
-                 bare creeping % that looks stuck. */
-              var etaTxt = "";
+              /* MB done / total, live speed and ETA from the measured
+                 rate — plain Bengali, no server or technical jargon. */
               var elSec = (Date.now() - dlStart) / 1000;
-              if (total && got > 0 && got < total && elSec > 5){
-                var eta = Math.round((total - got) / (got / elSec));
-                if (eta >= 20) etaTxt = " · আনুমানিক আরও " +
-                  (eta >= 90 ? Math.round(eta / 60) + " মিনিট" : eta + " সেকেন্ড");
+              var mbTxt = bnDigits((got / 1048576).toFixed(1)) + " / " +
+                          bnDigits((total / 1048576).toFixed(1)) + " MB ডাউনলোড হয়েছে";
+              var extra = "";
+              if (total && got > 0 && got < total && elSec > 2){
+                var rate = got / elSec; /* bytes per second */
+                extra += " · গতি " + (rate >= 1048576
+                  ? bnDigits((rate / 1048576).toFixed(1)) + " MB/s"
+                  : bnDigits(Math.max(1, Math.round(rate / 1024))) + " KB/s");
+                var eta = Math.round((total - got) / rate);
+                if (eta >= 5) extra += " · আনুমানিক আরও " +
+                  (eta >= 90 ? bnDigits(Math.round(eta / 60)) + " মিনিট"
+                             : bnDigits(eta) + " সেকেন্ড");
               }
-              setEngineStatus("loading",
-                "প্রসেসিং ইঞ্জিন ডাউনলোড হচ্ছে… " + (got / 1048576).toFixed(1) +
-                " / " + (total / 1048576).toFixed(1) + " MB (সার্ভার: " + cdn.name + ")" + etaTxt);
-              /* While a patch is waiting on this download, show the
-                 download in the progress bar too — the status line sits
-                 above the patch button and is easy to miss, which made
-                 the bar look frozen at a low %. */
+              setEngineStatus("loading", "প্রসেসিং ইঞ্জিন ডাউনলোড হচ্ছে…", {
+                label: "প্রসেসিং ইঞ্জিন ডাউনলোড হচ্ছে…",
+                ratio: total ? got / total : null,
+                detail: mbTxt + extra + " — ডাউনলোড শেষ হলেই প্যাচ করা যাবে।"
+              });
+              /* While a patch is waiting on this download, mirror it
+                 in the patch progress card too. */
               if (busy && total)
                 setProgress(0.08 + 0.06 * (got / total),
-                  "প্রসেসিং ইঞ্জিন ডাউনলোড হচ্ছে… " + (got / 1048576).toFixed(1) +
-                  " / " + (total / 1048576).toFixed(1) + " MB" + etaTxt);
+                  "প্রসেসিং ইঞ্জিন ডাউনলোড হচ্ছে…", mbTxt + extra);
             })
         ]).then(function(urls){
+          setEngineStatus("loading", "ইঞ্জিন চালু হচ্ছে…", {
+            label: "ইঞ্জিন চালু হচ্ছে…",
+            detail: "ডাউনলোড শেষ — এক মুহূর্ত অপেক্ষা করো।"
+          });
           /* No classWorkerURL on purpose: the class then spawns its
              classic worker relative to the library script itself —
              which is self-hosted under assets/, hence same-origin,
@@ -5089,8 +5516,7 @@ window.WasimPatchCore = (function(){
   function friendlyError(err){
     var m = (err && err.message) ? String(err.message) : "";
     if (/engine|script-load|timeout-engine/i.test(m))
-      return "প্রসেসিং ইঞ্জিন লোড করা যায়নি — ইন্টারনেট সংযোগটা চেক করে পেজটা রিলোড দিয়ে আবার চেষ্টা করো। ধীর নেটে প্রথমবার ~31 MB ডাউনলোড হতে সময় লাগতে পারে।" +
-             (m ? " (কারিগরি বিবরণ: " + m + ")" : "");
+      return "প্রসেসিং ইঞ্জিন লোড করা যায়নি — ইন্টারনেট সংযোগটা চেক করে পেজটা রিলোড দিয়ে আবার চেষ্টা করো। ধীর নেটে প্রথমবার ডাউনলোড হতে সময় লাগতে পারে।";
     if (/timeout-exec|stall-exec/i.test(m))
       return "প্রসেসিং মাঝপথে আটকে গেছে বা অনেক বেশি সময় লেগেছে — পেজটা রিলোড দিয়ে আবার চেষ্টা করো, না হলে ছোট ফাইল দিয়ে বা কম্পিউটারের ব্রাউজারে করো।";
     if (/memory|out of bounds|abort|allocation|Array buffer allocation/i.test(m))
@@ -5156,13 +5582,18 @@ window.WasimPatchCore = (function(){
     diagBox.hidden = false;
     patchBtn.disabled = true;
     patchBtn.textContent = "প্যাচ হচ্ছে…";
+    progressWrap.classList.remove("selecting", "done");
     progressWrap.classList.add("show");
+    showProgressFile();
     setStep(1,"doing"); setStep(2,""); setStep(3,"");
     $("st1").querySelector(".st").textContent = "1";
     $("st2").querySelector(".st").textContent = "2";
     $("st3").querySelector(".st").textContent = "3";
-    $("st2Text").textContent = "Silent-tail (+" + s.tail + "s) ও দ্বিতীয় অডিও ট্র্যাক যোগ হচ্ছে";
-    setProgress(0.05, "ফাইল প্রস্তুত হচ্ছে…");
+    $("st1Text").textContent = "ফাইল পড়া হচ্ছে";
+    $("st2Text").textContent = "প্যাচ হচ্ছে…";
+    $("st3Text").textContent = "ডাউনলোড প্রস্তুত";
+    setProgress(0.05, "ফাইল নেওয়া হচ্ছে…", "একটু অপেক্ষা করো, কাজ চলছে।");
+    progressWrap.scrollIntoView({ behavior:"smooth", block:"nearest" });
     startHeartbeat();
   }
   function completePatch(blob, items){
@@ -5184,8 +5615,8 @@ window.WasimPatchCore = (function(){
       var li = document.createElement("li"); li.textContent = t; resultList.appendChild(li);
     });
     pushLog("প্যাচ সফল ✓ আউটপুট " + fmtSize(blob.size));
-    setStep(2,"done"); setStep(3,"done");
-    setProgress(1, "হয়ে গেছে!");
+    setStep(1,"done"); setStep(2,"done"); setStep(3,"done");
+    setProgress(1, "✅ হয়ে গেছে — ডাউনলোড প্রস্তুত!", "নিচের সবুজ বাটনে চাপ দিলেই প্যাচ করা ভিডিও নামবে।");
     result.classList.add("show");
     result.scrollIntoView({ behavior:"smooth", block:"nearest" });
   }
@@ -5225,11 +5656,12 @@ window.WasimPatchCore = (function(){
   function failPatch(err){
     stopHeartbeat();
     pushLog("প্যাচ ব্যর্থ: " + (err && err.message ? err.message : err));
-    setStep(1,""); setStep(2,"");
-    setProgress(0, "");
-    progressWrap.classList.remove("show");
+    setStep(1,""); setStep(2,""); setStep(3,"");
+    progressBase = ""; progressDetail = "";
+    progressWrap.classList.remove("show", "done", "selecting");
     diagBox.hidden = false;
-    showError("প্যাচ করা যায়নি। " + friendlyError(err) + " কোন ধাপে আটকেছে তা নিচের কারিগরি লগে দেখা যাবে।");
+    if (window.console && console.error) console.error(err);
+    showError("প্যাচ করা যায়নি। " + friendlyError(err), "ভিডিও প্যাচ করা যায়নি");
   }
   function endBusy(){
     stopHeartbeat();
@@ -5250,6 +5682,8 @@ window.WasimPatchCore = (function(){
     var ext = /\.mov$/i.test(file.name) ? "mov" : "mp4";
     var inName = "input." + ext, outName = "output.mp4";
     pushLog("FFmpeg ইঞ্জিন দিয়ে প্যাচ — মোড: " + (s.reencode ? "রি-এনকোড" : "কপি (re-wrap)"));
+    setStep(1,"done"); setStep(2,"doing");
+    setProgress(null, "প্যাচ হচ্ছে…", "ভিডিওর দৈর্ঘ্য অনুযায়ী সময় লাগতে পারে।");
 
     /* The input lives in the engine worker's memory, so after a reload
        it has to be written again before any attempt can run. */
@@ -5381,7 +5815,7 @@ window.WasimPatchCore = (function(){
     if (s.reencode){
       if (!engineReady) return;
       beginPatchUI(s);
-      $("st1Text").textContent = "প্রসেসিং ইঞ্জিন তৈরি ✓";
+      $("st1Text").textContent = "ফাইল পড়া হয়েছে";
       setStep(1,"done"); setStep(2,"doing");
       pushLog("প্যাচ শুরু — ফাইল: " + file.name + " (" + fmtSize(file.size) + ")");
       runEnginePatch(s);
@@ -5395,22 +5829,22 @@ window.WasimPatchCore = (function(){
        MP4 — patches in about a second and the download is ready the
        moment it completes. */
     beginPatchUI(s);
-    $("st1Text").textContent = "দ্রুত re-wrap — ইঞ্জিন ছাড়াই কনটেইনার প্যাচ";
+    $("st1Text").textContent = "ফাইল পড়া হচ্ছে";
     pushLog("প্যাচ শুরু — ফাইল: " + file.name + " (" + fmtSize(file.size) + "), মোড: দ্রুত re-wrap (ইঞ্জিন ছাড়া)");
     /* Fastest case: the plan was already built when the file was
        chosen (same tail setting) — the click is then instant. */
     if (prebuilt && prebuiltTail === s.tail){
       pushLog("আগাম তৈরি re-wrap ফলাফল ব্যবহার হচ্ছে — নতুন করে হিসাব লাগেনি");
-      setProgress(0.9, "Re-wrap তৈরি — ডাউনলোডের জন্য সাজানো হচ্ছে…");
+      setProgress(0.9, "প্যাচ হচ্ছে…", "ডাউনলোড প্রস্তুত হচ্ছে…");
       finishRewrap(prebuilt, s);
       endBusy();
       return;
     }
-    setProgress(0.1, "ফাইলের গঠন পড়া হচ্ছে…");
+    setProgress(0.1, "ফাইল পড়া হচ্ছে…");
     window.WasimPatchCore.planPatch(file, parseFloat(s.tail), function(frac, phase){
-      if (phase === "fragments") setProgress(0.15 + frac * 0.6, "Fragment পড়া হচ্ছে…");
-      else if (phase === "build") setProgress(0.8 + frac * 0.15, "নতুন কনটেইনার সাজানো হচ্ছে…");
-      else setProgress(0.05 + frac * 0.1, "ফাইলের গঠন পড়া হচ্ছে…");
+      if (phase === "fragments") setProgress(0.15 + frac * 0.6, "ভিডিও পড়া হচ্ছে…");
+      else if (phase === "build") setProgress(0.8 + frac * 0.15, "প্যাচ হচ্ছে…", "ডাউনলোড প্রস্তুত হচ্ছে…");
+      else setProgress(0.05 + frac * 0.1, "ফাইল পড়া হচ্ছে…");
     }).then(function(res){
       logFileInfo(res && res.info);
       if (res && res.plan){
@@ -5423,8 +5857,8 @@ window.WasimPatchCore = (function(){
       var reason = (res && res.reason) || "parse";
       pushLog("এই ফাইলে দ্রুত re-wrap হলো না (" + reason + ") — FFmpeg ইঞ্জিন দিয়ে চেষ্টা হচ্ছে");
       showEngineWarn(reason, res && res.info);
-      $("st1Text").textContent = "প্রসেসিং ইঞ্জিন লোড হচ্ছে (প্রথমবার ~31 MB ডাউনলোড হতে পারে)";
-      setProgress(0.08, "ইঞ্জিন লোড হচ্ছে…");
+      $("st1Text").textContent = "প্রসেসিং ইঞ্জিন ডাউনলোড হচ্ছে…";
+      setProgress(null, "প্রসেসিং ইঞ্জিন ডাউনলোড হচ্ছে…", "উপরের বড় বারে ডাউনলোডের অগ্রগতি দেখো।");
       return loadEngine().then(function(){
         setStep(1,"done"); setStep(2,"doing");
         return runEnginePatch(s);
@@ -5439,7 +5873,7 @@ window.WasimPatchCore = (function(){
   $("againBtn").addEventListener("click", function(){
     result.classList.remove("show");
     $("outPreview").removeAttribute("src");
-    progressWrap.classList.remove("show");
+    progressWrap.classList.remove("show", "done", "selecting");
     file = null; fileBuf = null; prebuilt = null; prebuiltTail = "";
     hideEngineWarn();
     filebar.classList.remove("show");
