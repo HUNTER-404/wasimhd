@@ -1032,6 +1032,25 @@ input[type="checkbox"]{accent-color:#c62bf0}
   .chips li{font-size:12.5px; padding:4px 10px}
 }
 </style>
+<style id="adsterra-watch-ads">
+  /* ---------- Adsterra ad slots ---------- */
+  .ad-slot{margin:22px auto 0; text-align:center; max-width:100%}
+  .ad-slot .ad-label{display:block; font-size:11.5px; letter-spacing:.08em; color:var(--muted); margin-bottom:6px; font-weight:600}
+  .ad-banner{display:flex; justify-content:center; align-items:center; overflow:hidden; max-width:100%; min-height:90px; margin:0 auto}
+  .ad-banner iframe{flex:none; max-width:none; border:0}
+  #authGate .ad-slot{width:100%}
+  .ad-native-sec{max-width:1080px; margin:34px auto 46px; padding:0 18px}
+  .ad-native-box{border:1px solid var(--line); background:var(--panel); border-radius:var(--radius); padding:14px; min-height:120px; overflow:hidden; max-width:100%}
+  body.admin-mode .ad-native-sec{display:none}
+
+  /* ---------- watch ads to earn ---------- */
+  .action-btn.watch{background:linear-gradient(135deg,#f5c542,#f59e0b); color:#2a1c00; box-shadow:0 12px 28px rgba(245,158,11,.28)}
+  #watchCard .watch-start{width:100%}
+  #watchCard .sub strong{color:var(--gold)}
+  .watch-progress{height:10px; border-radius:999px; background:var(--panel2); border:1px solid var(--line); overflow:hidden; margin-top:14px}
+  .watch-progress i{display:block; height:100%; width:0; background:linear-gradient(90deg,#f5c542,#f59e0b); transition:width .25s linear}
+  @media (prefers-reduced-motion: reduce){ .watch-progress i{transition:none} }
+</style>
 </head>
 <body>
 
@@ -1095,6 +1114,22 @@ input[type="checkbox"]{accent-color:#c62bf0}
   </section>
     </div>
   </div>
+  <!-- ADSTERRA BANNER 728x90 (login page) -->
+  <div class="ad-slot" role="complementary" aria-label="বিজ্ঞাপন">
+    <span class="ad-label">বিজ্ঞাপন</span>
+    <div class="ad-banner">
+      <script>
+          atOptions = {
+              'key' : '3ff0cf3eced5f9f3e6dc2a970abfd2f9',
+              'format' : 'iframe',
+              'height' : 90,
+              'width' : 728,
+              'params' : {}
+          };
+      </script>
+      <script data-cfasync="false" src="https://dcengg.org/22/3ff0cf3eced5f9f3e6dc2a970abfd2f9"></script>
+    </div>
+  </div>
   <p class="auth-foot">অ্যাকাউন্ট নেই? ফর্মের উপরে “অ্যাকাউন্ট খুলুন” চাপ দিলেই তৈরি হয়ে যাবে — সাথে ফ্রি ক্রেডিট।</p>
 </div>
 
@@ -1154,6 +1189,23 @@ input[type="checkbox"]{accent-color:#c62bf0}
     </ul>
   </div>
 
+  <!-- ADSTERRA BANNER 728x90 (below hero) -->
+  <div class="ad-slot" role="complementary" aria-label="বিজ্ঞাপন">
+    <span class="ad-label">বিজ্ঞাপন</span>
+    <div class="ad-banner">
+      <script>
+          atOptions = {
+              'key' : '3ff0cf3eced5f9f3e6dc2a970abfd2f9',
+              'format' : 'iframe',
+              'height' : 90,
+              'width' : 728,
+              'params' : {}
+          };
+      </script>
+      <script data-cfasync="false" src="https://dcengg.org/22/3ff0cf3eced5f9f3e6dc2a970abfd2f9"></script>
+    </div>
+  </div>
+
   <!-- ACCOUNT -->
   <section class="card" id="accountCard" hidden>
     <div class="card-pad">
@@ -1167,6 +1219,7 @@ input[type="checkbox"]{accent-color:#c62bf0}
       <div class="acct-actions">
         <button class="action-btn" id="bonusBtn" type="button">🎁 Daily Bonus নাও</button>
         <button class="action-btn alt" id="tasksBtn" type="button">✅ Tasks — ফ্রি ক্রেডিট কামাও</button>
+        <button class="action-btn watch" id="watchBtn" type="button">📺 অ্যাড দেখে ইনকাম (+1 কয়েন)</button>
       </div>
       <p class="acct-note" id="bonusNote"></p>
     </div>
@@ -1178,6 +1231,18 @@ input[type="checkbox"]{accent-color:#c62bf0}
       <h2>Tasks — ফ্রি ক্রেডিট</h2>
       <p class="sub">টাস্কের লিংকে গিয়ে কাজটা করে “ক্রেডিট দাবি করো” চাপলেই পয়েন্ট ক্রেডিট হিসেবে ব্যালেন্সে যোগ হয়ে যাবে। প্রতিটা টাস্ক একবারই করা যায়।</p>
       <div id="taskList"></div>
+    </div>
+  </section>
+
+  <!-- WATCH ADS TO EARN -->
+  <section class="card" id="watchCard" hidden>
+    <div class="card-pad">
+      <h2>📺 অ্যাড দেখে ইনকাম</h2>
+      <p class="sub">একটা অ্যাড দেখলেই <strong>+<span id="watchCoinsAmt">1</span> কয়েন</strong> পাবে — কয়েন সরাসরি তোমার ক্রেডিট ব্যালেন্সে যোগ হয়ে যাবে। বাটনে চাপ দিলে অ্যাডটা নতুন ট্যাবে খুলবে; সেখানে <span id="watchTimerAmt">15</span> সেকেন্ড থাকার পর এই ট্যাবে ফিরে এলেই কয়েন যোগ হবে।</p>
+      <button class="action-btn watch watch-start" id="watchAdBtn" type="button">📺 অ্যাড দেখো (+1 কয়েন)</button>
+      <div class="watch-progress" id="watchProgress" hidden><i id="watchProgressFill"></i></div>
+      <div class="auth-msg" id="watchMsg" role="alert"></div>
+      <p class="acct-note" id="watchNote"></p>
     </div>
   </section>
 
@@ -1445,6 +1510,15 @@ input[type="checkbox"]{accent-color:#c62bf0}
 </div><!-- /appShell -->
 </div><!-- /publicView -->
 
+<!-- ADSTERRA NATIVE BANNER (visible to all visitors, below the footer / login) -->
+<section class="ad-native-sec" role="complementary" aria-label="বিজ্ঞাপন">
+  <span class="ad-label" style="display:block;font-size:11.5px;letter-spacing:.08em;color:var(--muted);margin-bottom:6px;font-weight:600;text-align:center">বিজ্ঞাপন</span>
+  <div class="ad-native-box">
+    <script async fetchpriority="high" data-cfasync="false" src="https://dcengg.org/21/a64c3d4926751f6be1ea67e01f7f7fef"></script>
+    <div id="container-a64c3d4926751f6be1ea67e01f7f7fef"></div>
+  </div>
+</section>
+
 <!-- ================= ADMIN VIEW (WASIM.html → index.html#admin) ================= -->
 <div id="adminView">
   <div class="admin-wrap">
@@ -1545,6 +1619,17 @@ input[type="checkbox"]{accent-color:#c62bf0}
         <div class="form-grid" style="margin-top:14px">
           <label class="check-row"><input type="checkbox" id="setAnnounceOn" /><span><b>অ্যানাউন্সমেন্ট পপআপ চালু</b><span>চালু থাকলে সাইটে ঢোকার পর নির্দিষ্ট সময়ে পপআপটা দেখাবে (লগইনের আগেও)</span></span></label>
         </div>
+        <h3 style="margin:26px 0 4px;font-size:18px">📺 অ্যাড দেখে ইনকাম (Watch Ads)</h3>
+        <p class="sub">ইউজার অ্যাড দেখলে কত কয়েন (ক্রেডিট) পাবে, কত সেকেন্ড অ্যাডের ট্যাবে থাকতে হবে, দুই অ্যাডের মাঝে কত সেকেন্ড বিরতি থাকবে আর দিনে সর্বোচ্চ কতবার কয়েন পাওয়া যাবে — সব এখান থেকে ঠিক করা যাবে। “সেটিংস সেভ করো” চাপলেই সাইটে সাথে সাথে কার্যকর হবে।</p>
+        <div class="form-grid">
+          <div class="field2"><label for="setWatchCoins">একটা অ্যাড দেখলে কত কয়েন পাবে</label><input type="number" id="setWatchCoins" min="1" step="1" /></div>
+          <div class="field2"><label for="setWatchTimer">অ্যাডের ট্যাবে কত সেকেন্ড থাকতে হবে (Timer)</label><input type="number" id="setWatchTimer" min="1" step="1" /></div>
+          <div class="field2"><label for="setWatchCooldown">দুই অ্যাডের মাঝে বিরতি (Cooldown, সেকেন্ড)</label><input type="number" id="setWatchCooldown" min="0" step="1" /></div>
+          <div class="field2"><label for="setWatchCap">দিনে সর্বোচ্চ কতবার কয়েন পাবে (Daily cap)</label><input type="number" id="setWatchCap" min="1" step="1" /></div>
+        </div>
+        <div class="form-grid" style="margin-top:14px">
+          <label class="check-row"><input type="checkbox" id="setWatchOn" /><span><b>“অ্যাড দেখে ইনকাম” চালু</b><span>চালু থাকলে লগইন করা ইউজাররা অ্যাড দেখে কয়েন কামাতে পারবে</span></span></label>
+        </div>
         <div style="margin-top:16px">
           <button class="mini-btn okb" id="saveSettingsBtn" type="button" style="min-height:48px;padding:11px 22px" disabled>সেটিংস সেভ করো</button>
         </div>
@@ -1612,7 +1697,7 @@ input[type="checkbox"]{accent-color:#c62bf0}
     <h2 id="paidTitle">💎 পেইড নিতে যোগাযোগ করুন</h2>
     <p>তোমার ফ্রি ক্রেডিট শেষ হয়ে গেছে। Premium নিলে মেয়াদ পর্যন্ত <strong>আনলিমিটেড প্যাচ</strong> — কোনো ক্রেডিট লাগবে না। পেমেন্ট ও অ্যাক্টিভেশনের জন্য অ্যাডমিনের সাথে যোগাযোগ করো:</p>
     <div class="contact-list" id="contactList"></div>
-    <p style="font-size:14.5px">অথবা <strong>Daily Bonus</strong> আর <strong>Tasks</strong> শেষ করে ফ্রি ক্রেডিট কামিয়ে নাও।</p>
+    <p style="font-size:14.5px">অথবা <strong>Daily Bonus</strong>, <strong>Tasks</strong> আর <strong>অ্যাড দেখে ইনকাম</strong> দিয়ে ফ্রি ক্রেডিট কামিয়ে নাও।</p>
     <button class="modal-close" id="paidClose" type="button">বন্ধ করো</button>
   </div>
 </div>
@@ -2824,7 +2909,9 @@ window.WasimPatchCore = (function(){
     noticeEnabled: false, noticeText: "",
     announceEnabled: false, announceTitle: "", announceMessage: "",
     announceImageUrl: "", announceLinkUrl: "", announceLinkText: "বিস্তারিত দেখো",
-    announceDelaySec: 3, announceDurationSec: 0
+    announceDelaySec: 3, announceDurationSec: 0,
+    watchAdsEnabled: true, watchAdsCoins: 1, watchAdsTimerSec: 15,
+    watchAdsCooldownSec: 60, watchAdsDailyCap: 20
   };
 
   var auth = null, db = null, FV = null;
@@ -2968,6 +3055,7 @@ window.WasimPatchCore = (function(){
         lastBonusDate: "",
         claimedTasks: [],
         redeemedCodes: [],
+        adWatchDate: "", adWatchCount: 0, adWatchLastAt: 0,
         createdAt: FV.serverTimestamp()
       };
       return ref.set(data).then(function(){ return data; });
@@ -3014,7 +3102,7 @@ window.WasimPatchCore = (function(){
     $("statPremium").textContent = prem ? ("Premium · মেয়াদ " + premiumDateStr(p)) : "ফ্রি অ্যাকাউন্ট";
     $("acctSub").textContent = prem
       ? "তোমার Premium চালু আছে — মেয়াদ শেষ না হওয়া পর্যন্ত আনলিমিটেড প্যাচ, কোনো ক্রেডিট কাটবে না।"
-      : "প্রতিটা সফল প্যাচে 1 ক্রেডিট কাটে। ক্রেডিট শেষ হলে Daily Bonus ও Tasks দিয়ে ফ্রি ক্রেডিট পাবে, অথবা Premium নাও।";
+      : "প্রতিটা সফল প্যাচে 1 ক্রেডিট কাটে। ক্রেডিট শেষ হলে Daily Bonus, Tasks আর অ্যাড দেখে ফ্রি ক্রেডিট পাবে, অথবা Premium নাও।";
     /* daily bonus button state */
     var btn = $("bonusBtn"), note = $("bonusNote");
     if (!settings.dailyBonusEnabled){
@@ -3035,6 +3123,7 @@ window.WasimPatchCore = (function(){
     applyMaintenance();
     renderTasks();
     renderRedeemHistory();
+    renderWatchAds();
     scheduleAnnouncement();
   }
 
@@ -3413,6 +3502,240 @@ window.WasimPatchCore = (function(){
     if (auth) auth.signOut();
   });
 
+  /* ---------------- Watch ads to earn (Adsterra Smartlink) ----------------
+     Clicking opens the Smartlink in a new tab and starts a countdown.
+     The reward lands only when the timer has finished AND the user is
+     back on this tab; it is written in a Firestore transaction that
+     re-checks the daily cap and cooldown on the fresh user doc, so
+     racing tabs cannot double-claim. Coins are credits: the same
+     balance patches spend from. Amounts/timing come from the admin
+     settings (settings/main), with defaults when fields are absent. */
+  var WATCH_AD_URL = "https://demper.org/4/a2d4eef37bca9d8e562dc2213f21e8d1";
+  var adWatch = { running:false, awarding:false, uid:"", coins:0,
+                  endsAt:0, totalMs:0, timerId:null, cooldownTimerId:null };
+  function clampInt(v, def, min, max){
+    var n = parseInt(v, 10);
+    if (isNaN(n)) n = def;
+    return Math.max(min, Math.min(max, n));
+  }
+  function watchCfg(){
+    return {
+      enabled: settings.watchAdsEnabled !== false,
+      coins: clampInt(settings.watchAdsCoins, 1, 1, 100000),
+      timerSec: clampInt(settings.watchAdsTimerSec, 15, 1, 600),
+      cooldownSec: clampInt(settings.watchAdsCooldownSec, 60, 0, 86400),
+      dailyCap: clampInt(settings.watchAdsDailyCap, 20, 1, 1000)
+    };
+  }
+  function watchStats(cfg){
+    var p = profile || {};
+    var count = (p.adWatchDate === todayStr()) ? (parseInt(p.adWatchCount, 10) || 0) : 0;
+    var lastAt = (typeof p.adWatchLastAt === "number") ? p.adWatchLastAt : 0;
+    var cooldownLeft = lastAt
+      ? Math.max(0, Math.ceil((lastAt + cfg.cooldownSec * 1000 - Date.now()) / 1000))
+      : 0;
+    return { count: count, remaining: Math.max(0, cfg.dailyCap - count),
+             cooldownLeft: cooldownLeft };
+  }
+  function showWatchMsg(msg, kind){
+    var m = $("watchMsg");
+    if (!m) return;
+    m.textContent = msg;
+    m.className = "auth-msg show " + (kind || "err");
+  }
+  function clearWatchCooldownTimer(){
+    if (adWatch.cooldownTimerId){
+      clearInterval(adWatch.cooldownTimerId);
+      adWatch.cooldownTimerId = null;
+    }
+  }
+  function renderWatchAds(){
+    var card = $("watchCard"), btn = $("watchAdBtn"), acctBtn = $("watchBtn");
+    if (!card || !btn) return;
+    var cfg = watchCfg();
+    if (acctBtn){
+      acctBtn.hidden = !cfg.enabled;
+      acctBtn.textContent = "📺 অ্যাড দেখে ইনকাম (+" + cfg.coins + " কয়েন)";
+    }
+    card.hidden = !currentUser || !cfg.enabled;
+    if (card.hidden){ clearWatchCooldownTimer(); return; }
+    var st = watchStats(cfg);
+    $("watchCoinsAmt").textContent = String(cfg.coins);
+    $("watchTimerAmt").textContent = String(cfg.timerSec);
+    $("watchNote").textContent =
+      "আজ বাকি আছে " + st.remaining + " বার (দিনে সর্বোচ্চ " + cfg.dailyCap + " বার)" +
+      (cfg.cooldownSec > 0 ? " · দুই অ্যাডের মাঝে " + cfg.cooldownSec + " সেকেন্ড বিরতি" : "") +
+      " · কয়েন সরাসরি ক্রেডিট ব্যালেন্সে যোগ হয়।";
+    if (adWatch.running || adWatch.awarding) return; /* timer owns the button */
+    if (st.remaining <= 0){
+      clearWatchCooldownTimer();
+      btn.disabled = true;
+      btn.textContent = "আজকের সীমা শেষ হয়ে গেছে — কাল আবার এসো";
+    } else if (st.cooldownLeft > 0){
+      btn.disabled = true;
+      btn.textContent = "⏳ পরের অ্যাড দেখতে পারবে " + st.cooldownLeft + " সেকেন্ড পর";
+      if (!adWatch.cooldownTimerId){
+        adWatch.cooldownTimerId = setInterval(renderWatchAds, 500);
+      }
+    } else {
+      clearWatchCooldownTimer();
+      btn.disabled = false;
+      btn.textContent = "📺 অ্যাড দেখো (+" + cfg.coins + " কয়েন)";
+    }
+  }
+  function stopWatchTimer(){
+    if (adWatch.timerId){ clearInterval(adWatch.timerId); adWatch.timerId = null; }
+  }
+  function cancelWatchAd(){
+    stopWatchTimer();
+    clearWatchCooldownTimer();
+    adWatch.running = false;
+    adWatch.awarding = false;
+    var wrap = $("watchProgress");
+    if (wrap) wrap.hidden = true;
+    renderWatchAds();
+  }
+  function tickWatch(){
+    if (!adWatch.running || adWatch.awarding) return;
+    var btn = $("watchAdBtn");
+    var leftMs = adWatch.endsAt - Date.now();
+    var fill = $("watchProgressFill");
+    if (fill && adWatch.totalMs > 0){
+      var pct = Math.max(0, Math.min(100, (1 - leftMs / adWatch.totalMs) * 100));
+      fill.style.width = pct + "%";
+    }
+    if (leftMs > 0){
+      var leftSec = Math.ceil(leftMs / 1000);
+      btn.disabled = true;
+      btn.textContent = "⏳ অ্যাডের ট্যাবে থাকো… " + leftSec + " সেকেন্ড বাকি";
+      showWatchMsg("⏳ অ্যাড চলছে — " + leftSec + " সেকেন্ড পর এই ট্যাবে ফিরে এসো, তাহলেই +" +
+                   adWatch.coins + " কয়েন যোগ হবে।", "ok");
+    } else if (document.visibilityState !== "visible"){
+      btn.disabled = true;
+      btn.textContent = "✅ সময় শেষ — এই ট্যাবে ফিরলেই কয়েন পাবে";
+      showWatchMsg("✅ সময় শেষ! এই ট্যাবে ফিরে এলেই +" + adWatch.coins + " কয়েন যোগ হয়ে যাবে।", "ok");
+    } else {
+      awardWatchReward();
+    }
+  }
+  function startWatchAd(){
+    if (!currentUser){
+      showAuthMsg("অ্যাড দেখে কয়েন পেতে আগে লগইন করো — অ্যাকাউন্ট না থাকলে “অ্যাকাউন্ট খুলুন” চাপ দিয়ে খুলে নাও।", "err");
+      $("authCard").scrollIntoView({ behavior:"smooth", block:"center" });
+      return;
+    }
+    if (fbState !== "ready"){
+      showWatchMsg("⚠️ সার্ভারের সাথে সংযোগ নেই — ইন্টারনেট চেক করে পেজটা রিলোড দাও।", "err");
+      return;
+    }
+    if (profile && profile.banned){
+      showWatchMsg("⛔ তোমার অ্যাকাউন্ট ব্যান করা হয়েছে, তাই কয়েন পাওয়া যাবে না।", "err");
+      return;
+    }
+    var cfg = watchCfg();
+    if (!cfg.enabled){
+      showWatchMsg("⏸️ “অ্যাড দেখে ইনকাম” এখন বন্ধ আছে — পরে আবার দেখো।", "err");
+      return;
+    }
+    if (adWatch.running || adWatch.awarding) return;
+    var st = watchStats(cfg);
+    if (st.remaining <= 0){
+      showWatchMsg("😔 আজকের সীমা শেষ — দিনে সর্বোচ্চ " + cfg.dailyCap +
+                   " বার অ্যাড দেখে কয়েন পাওয়া যায়। কাল আবার এসো।", "err");
+      renderWatchAds();
+      return;
+    }
+    if (st.cooldownLeft > 0){
+      showWatchMsg("⏳ আরেকটু অপেক্ষা করো — পরের অ্যাড " + st.cooldownLeft + " সেকেন্ড পর দেখতে পারবে।", "err");
+      renderWatchAds();
+      return;
+    }
+    /* Open the Smartlink inside the click handler so popup blockers
+       allow it. No "noopener" feature string here: that makes
+       window.open return null even on success, hiding real blocks. */
+    var win = window.open(WATCH_AD_URL, "_blank");
+    if (!win){
+      showWatchMsg("⚠️ অ্যাডের ট্যাব খোলা যায়নি — ব্রাউজারে পপআপ বন্ধ থাকলে এই সাইটের জন্য চালু করে আবার চাপ দাও।", "err");
+      return;
+    }
+    try { win.opener = null; } catch(e) {}
+    clearWatchCooldownTimer();
+    adWatch.running = true;
+    adWatch.awarding = false;
+    adWatch.uid = currentUser.uid;
+    adWatch.coins = cfg.coins;
+    adWatch.totalMs = cfg.timerSec * 1000;
+    adWatch.endsAt = Date.now() + adWatch.totalMs;
+    var wrap = $("watchProgress"), fill = $("watchProgressFill");
+    if (wrap) wrap.hidden = false;
+    if (fill) fill.style.width = "0%";
+    stopWatchTimer();
+    adWatch.timerId = setInterval(tickWatch, 250);
+    tickWatch();
+  }
+  function awardWatchReward(){
+    if (!adWatch.running || adWatch.awarding) return;
+    if (!currentUser || currentUser.uid !== adWatch.uid){ cancelWatchAd(); return; }
+    adWatch.awarding = true;
+    stopWatchTimer();
+    var btn = $("watchAdBtn"), fill = $("watchProgressFill");
+    btn.disabled = true;
+    btn.textContent = "কয়েন যোগ হচ্ছে…";
+    if (fill) fill.style.width = "100%";
+    var uid = adWatch.uid, coins = adWatch.coins, cfg = watchCfg();
+    var ref = db.collection("users").doc(uid);
+    db.runTransaction(function(tx){
+      return tx.get(ref).then(function(snap){
+        if (!snap.exists) throw "no-profile";
+        var d = snap.data() || {};
+        var today = todayStr();
+        var count = (d.adWatchDate === today) ? (parseInt(d.adWatchCount, 10) || 0) : 0;
+        if (count >= cfg.dailyCap) throw "cap";
+        var lastAt = (typeof d.adWatchLastAt === "number") ? d.adWatchLastAt : 0;
+        if (lastAt && Date.now() - lastAt < cfg.cooldownSec * 1000) throw "cooldown";
+        tx.update(ref, {
+          credits: FV.increment(coins),
+          adWatchDate: today,
+          adWatchCount: count + 1,
+          adWatchLastAt: Date.now()
+        });
+        return count + 1;
+      });
+    }).then(function(count){
+      adWatch.running = false;
+      adWatch.awarding = false;
+      $("watchProgress").hidden = true;
+      showWatchMsg("🎉 +" + coins + " কয়েন যোগ হয়েছে! আজ আর " +
+                   Math.max(0, cfg.dailyCap - count) + " বার অ্যাড দেখে কয়েন পেতে পারো।", "ok");
+      renderWatchAds();
+    }).catch(function(err){
+      adWatch.running = false;
+      adWatch.awarding = false;
+      $("watchProgress").hidden = true;
+      if (err === "cap"){
+        showWatchMsg("😔 আজকের সীমা শেষ — দিনে সর্বোচ্চ " + cfg.dailyCap +
+                     " বার অ্যাড দেখে কয়েন পাওয়া যায়। কাল আবার এসো।", "err");
+      } else if (err === "cooldown"){
+        showWatchMsg("⏳ দুই অ্যাডের মাঝের বিরতি এখনো শেষ হয়নি — একটু পর আবার চেষ্টা করো।", "err");
+      } else {
+        showWatchMsg("কয়েন যোগ করা যায়নি — ইন্টারনেট চেক করে আবার চেষ্টা করো।", "err");
+      }
+      renderWatchAds();
+    });
+  }
+  $("watchAdBtn").addEventListener("click", startWatchAd);
+  $("watchBtn").addEventListener("click", function(){
+    var c = $("watchCard");
+    if (!c || c.hidden) return;
+    c.scrollIntoView({ behavior:"smooth", block:"center" });
+  });
+  /* The reward needs the user back on this tab: re-check the moment
+     the tab becomes visible or regains focus. */
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible") tickWatch();
+  });
+  window.addEventListener("focus", tickWatch);
+
   /* ---------------- Daily bonus ---------------- */
   $("bonusBtn").addEventListener("click", function(){
     if (!currentUser || fbState !== "ready" || !settings.dailyBonusEnabled) return;
@@ -3440,6 +3763,7 @@ window.WasimPatchCore = (function(){
   if (fbState === "ready"){
     auth.onAuthStateChanged(function(user){
       currentUser = user || null;
+      if (!user || (adWatch.uid && adWatch.uid !== user.uid)) cancelWatchAd();
       /* Re-register the settings listener if the pre-login one died. */
       watchSettings();
       if (unsubProfile){ unsubProfile(); unsubProfile = null; }
@@ -3789,6 +4113,11 @@ window.WasimPatchCore = (function(){
     $("setAnnounceDelay").value = (settings.announceDelaySec != null ? settings.announceDelaySec : 3);
     $("setAnnounceDur").value = (settings.announceDurationSec != null ? settings.announceDurationSec : 0);
     $("setAnnounceOn").checked = !!settings.announceEnabled;
+    $("setWatchCoins").value = (settings.watchAdsCoins != null ? settings.watchAdsCoins : 1);
+    $("setWatchTimer").value = (settings.watchAdsTimerSec != null ? settings.watchAdsTimerSec : 15);
+    $("setWatchCooldown").value = (settings.watchAdsCooldownSec != null ? settings.watchAdsCooldownSec : 60);
+    $("setWatchCap").value = (settings.watchAdsDailyCap != null ? settings.watchAdsDailyCap : 20);
+    $("setWatchOn").checked = settings.watchAdsEnabled !== false;
     /* The form now mirrors the stored settings exactly, so it is
        "clean" — a later settings snapshot may refresh it again.
        Saving stays locked until the stored settings have loaded,
@@ -3837,7 +4166,12 @@ window.WasimPatchCore = (function(){
       announceLinkUrl: $("setAnnounceLink").value.trim(),
       announceLinkText: $("setAnnounceBtnText").value.trim() || "বিস্তারিত দেখো",
       announceDelaySec: Math.max(0, parseInt($("setAnnounceDelay").value, 10) || 0),
-      announceDurationSec: Math.max(0, parseInt($("setAnnounceDur").value, 10) || 0)
+      announceDurationSec: Math.max(0, parseInt($("setAnnounceDur").value, 10) || 0),
+      watchAdsEnabled: $("setWatchOn").checked,
+      watchAdsCoins: Math.max(1, parseInt($("setWatchCoins").value, 10) || 1),
+      watchAdsTimerSec: Math.max(1, parseInt($("setWatchTimer").value, 10) || 15),
+      watchAdsCooldownSec: isNaN(parseInt($("setWatchCooldown").value, 10)) ? 60 : Math.max(0, parseInt($("setWatchCooldown").value, 10)),
+      watchAdsDailyCap: Math.max(1, parseInt($("setWatchCap").value, 10) || 20)
     };
     /* Keep the Telegram default if the admin clears the field. */
     if (!data.contactTelegram) data.contactTelegram = DEFAULT_TELEGRAM_URL;
@@ -4952,5 +5286,7 @@ window.WasimPatchCore = (function(){
      re-wrap cannot handle. The default patch never downloads it. */
 })();
 </script>
+<!-- ADSTERRA SOCIAL BAR -->
+<script data-cfasync="false" src="https://dcengg.org/14/dca760bf81b6f8bcd24a83c2d09a7ef1"></script>
 </body>
 </html>
